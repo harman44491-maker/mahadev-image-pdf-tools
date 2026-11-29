@@ -1,6 +1,8 @@
 # DocX Studio - Pro Image & PDF Toolkit
 
-> 🚀 **Try it now:** [Open all free tools](https://harman44491-maker.github.io/mahadev-image-pdf-tools/) · [Promo page](https://harman44491-maker.github.io/mahadev-image-pdf-tools/promo.html) · [Mirror](https://mahadev-image-pdf-tools.onrender.com/)
+> 🚀 **Try it now:** [Open all free tools](https://harman44491-maker.github.io/mahadev-image-pdf-tools/) · [Promo page](https://harman44491-maker.github.io/mahadev-image-pdf-tools/promo.html) · [Mirror](https://mahadev-image-pdf-tools.onrender.com/) · [Short link](https://shrtslug.biz/99Jcq)
+
+> 📝 **SEO articles:** [Resize image to exact KB/MB](blog/resize-image-exact-kb-mb.html) · [Passport photo maker](blog/passport-photo-maker-online.html) · [PDF tools](blog/pdf-tools-compress-merge-protect.html) · [Watermark remover](blog/remove-watermark-from-image-pdf.html) · [AI Photo Studio](blog/ai-photo-studio-prompt-editing.html)
 
 > 🔐 **Admin console:** `admin.html` — password-protected dashboard for users, balances, credit ledger, payment orders and manual adjustments. Set `ADMIN_PASSWORD` on the backend before use.
 
