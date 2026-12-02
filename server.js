@@ -1,12 +1,14 @@
 import express from "express";
 import multer from "multer";
+import fs from "node:fs";
+import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { createHmac, timingSafeEqual, randomUUID } from "node:crypto";
 
 const app = express();
 const PORT = Number(process.env.PORT || 10000);
 const ALLOWED_ORIGINS = new Set(
-  (process.env.SITE_ORIGINS || "https://harman44491-maker.github.io")
+  (process.env.SITE_ORIGINS || "https://harman44491-maker.github.io,https://mahadev-image-pdf-tools.onrender.com")
     .split(",").map(origin => origin.trim()).filter(Boolean)
 );
 const SUPABASE_URL = process.env.SUPABASE_URL;
@@ -81,6 +83,72 @@ app.get("/api/config", (_req, res) => {
     supabaseSecretKeyConfigured: Boolean(SUPABASE_SECRET_KEY),
     razorpayKeyId: RAZORPAY_KEY_ID || null
   });
+});
+
+// ---------- Real visitor analytics ----------
+// Uses Supabase table `site_visits` when available; otherwise falls back to a
+// server-side JSON file so counting works without any extra setup.
+const TRAFFIC_FILE = path.join(process.cwd(), "traffic.json");
+let fileTraffic = { total: 0, today: 0, date: "", paths: {} };
+try {
+  const raw = JSON.parse(fs.readFileSync(TRAFFIC_FILE, "utf8"));
+  if (raw && typeof raw === "object") fileTraffic = { ...fileTraffic, ...raw, paths: raw.paths || {} };
+} catch (_) {}
+
+function todayKey() { return new Date().toISOString().slice(0, 10); }
+function normalizePath(p) {
+  const s = String(p || "/");
+  return (s.startsWith("/") ? s : "/" + s).slice(0, 120).replace(/[^\w\-./?=&%]/g, "");
+}
+function persistFileTraffic() {
+  try { fs.writeFileSync(TRAFFIC_FILE, JSON.stringify(fileTraffic)); } catch (_) {}
+}
+function refreshFileDay() {
+  const d = todayKey();
+  if (fileTraffic.date !== d) { fileTraffic.date = d; fileTraffic.today = 0; persistFileTraffic(); }
+}
+refreshFileDay();
+
+async function recordVisit(p) {
+  if (supabaseAdmin) {
+    try {
+      const { error } = await supabaseAdmin.from("site_visits").insert({ path: p });
+      if (!error) return "supabase";
+    } catch (_) {}
+  }
+  refreshFileDay();
+  fileTraffic.total += 1;
+  fileTraffic.today += 1;
+  fileTraffic.paths[p] = (fileTraffic.paths[p] || 0) + 1;
+  persistFileTraffic();
+  return "file";
+}
+
+async function getTraffic() {
+  if (supabaseAdmin) {
+    try {
+      const since = new Date(); since.setUTCHours(0, 0, 0, 0);
+      const { count: total, error: e1 } = await supabaseAdmin.from("site_visits").select("*", { count: "exact", head: true });
+      const { count: today, error: e2 } = await supabaseAdmin.from("site_visits").select("*", { count: "exact", head: true }).gte("created_at", since.toISOString());
+      if (!e1 && !e2 && total !== null) return { total, today: today || 0, source: "supabase" };
+    } catch (_) {}
+  }
+  refreshFileDay();
+  return { total: fileTraffic.total, today: fileTraffic.today, paths: fileTraffic.paths, source: "file" };
+}
+
+app.post("/api/traffic", async (req, res) => {
+  try {
+    const source = await recordVisit(normalizePath(req.body?.path));
+    res.json({ ok: true, source });
+  } catch (error) {
+    res.status(500).json({ error: error.message || "Could not record visit." });
+  }
+});
+
+app.get("/api/traffic", async (_req, res) => {
+  try { res.json(await getTraffic()); }
+  catch (error) { res.status(500).json({ error: error.message || "Could not load traffic." }); }
 });
 
 app.get("/api/me", async (req, res) => {

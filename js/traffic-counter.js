@@ -1,32 +1,55 @@
 (function () {
   'use strict';
 
-  async function getCount() {
-    if (window.desktopAPI && window.desktopAPI.getVisitCount) {
-      try {
-        const n = await window.desktopAPI.getVisitCount();
-        if (typeof n === 'number') return { n: n, label: 'App opens' };
-      } catch (e) {}
-    }
-    let n = parseInt(localStorage.getItem('docxstudio-visits') || '0', 10);
-    if (!isFinite(n)) n = 0;
-    n += 1;
-    try { localStorage.setItem('docxstudio-visits', String(n)); } catch (e) {}
-    return { n: n, label: 'Your visits' };
-  }
+  var API = (window.DOCX_API_URL || 'https://mahadev-studio-ai.onrender.com').replace(/\/$/, '');
+  var SESSION_KEY = 'docxstudio-traffic-sent';
+  var sent = false;
+  try { sent = sessionStorage.getItem(SESSION_KEY) === '1'; } catch (e) {}
 
-  function inject(n, label) {
+  function inject(text) {
     document.querySelectorAll('.docx-traffic-status').forEach(function (footer) {
-      if (footer.querySelector('.docx-visit-count')) return;
-      const span = document.createElement('span');
-      span.className = 'docx-visit-count';
-      span.style.cssText = 'color:#fbbf24;font-weight:700';
-      span.textContent = label + ': ' + n;
-      const link = footer.querySelector('a');
-      if (link) footer.insertBefore(span, link);
-      else footer.appendChild(span);
+      var el = footer.querySelector('.docx-live-count');
+      if (!el) {
+        el = document.createElement('span');
+        el.className = 'docx-live-count';
+        el.style.cssText = 'color:#fbbf24;font-weight:700';
+        var link = footer.querySelector('a');
+        if (link) footer.insertBefore(el, link);
+        else footer.appendChild(el);
+      }
+      el.textContent = text;
     });
   }
 
-  getCount().then(function (r) { inject(r.n, r.label); });
+  function fallback() {
+    var n = parseInt(localStorage.getItem('docxstudio-visits') || '0', 10);
+    if (!isFinite(n)) n = 0;
+    n += 1;
+    try { localStorage.setItem('docxstudio-visits', String(n)); } catch (e) {}
+    inject('Your visits: ' + n);
+  }
+
+  async function run() {
+    try {
+      if (!sent) {
+        var r = await fetch(API + '/api/traffic', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path: location.pathname || '/' }),
+          keepalive: true
+        });
+        if (!r.ok) throw new Error('POST ' + r.status);
+        sent = true;
+        try { sessionStorage.setItem(SESSION_KEY, '1'); } catch (e) {}
+      }
+      var g = await fetch(API + '/api/traffic', { cache: 'no-store' });
+      if (!g.ok) throw new Error('GET ' + g.status);
+      var d = await g.json();
+      inject('Total visits: ' + Number(d.total || 0) + ' · Today: ' + Number(d.today || 0));
+    } catch (e) {
+      fallback();
+    }
+  }
+
+  run();
 })();
