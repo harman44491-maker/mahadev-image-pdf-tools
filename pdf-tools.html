@@ -4,10 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PDF Tools & Security - DocX Studio</title>
+  <meta name="description" content="Free PDF tools to resize, compress, convert, crop and password-protect PDF files. All processing happens in your browser." />
+  <meta property="og:title" content="PDF Tools & Security - Compress, Resize, Protect | DocX Studio" />
+  <meta property="og:description" content="Free PDF tools to resize, compress, convert, crop and password-protect PDF files. All processing happens in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mahadev-image-pdf-tools.onrender.com/pdf-tools.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://mahadev-image-pdf-tools.onrender.com/pdf-tools.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+Gurmukhi:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="csss/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Acme&family=Alfa+Slab+One&family=Amatic+SC:wght@700&family=Anton&family=Architects+Daughter&family=Arvo:wght@400;700&family=Baloo+2:wght@400;700&family=Baloo+Bhai+2:wght@400;700&family=Baloo+Bhaina+2:wght@400;700&family=Baloo+Da+2:wght@400;700&family=Baloo+Paaji+2:wght@400;700&family=Baloo+Tamma+2:wght@400;700&family=Baloo+Tammudu+2:wght@400;700&family=Baloo+Thambi+2:wght@400;700&family=Bangers&family=Bebas+Neue&family=Bitter:wght@400;700&family=Caveat:wght@400;700&family=Cinzel:wght@400;700&family=Comfortaa:wght@400;700&family=Cookie&family=Courgette&family=Creepster&family=Crimson+Text:wght@400;700&family=Dancing+Script:wght@400;700&family=DM+Sans:wght@400;700&family=DM+Serif+Display&family=EB+Garamond:wght@400;700&family=Exo+2:wght@400;700&family=Fira+Code:wght@400;700&family=Fredoka:wght@400;700&family=Gloria+Hallelujah&family=Great+Vibes&family=Hind:wght@400;700&family=Hind+Siliguri:wght@400;700&family=Hind+Vadodara:wght@400;700&family=Indie+Flower&family=Inconsolata:wght@400;700&family=Inter:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Josefin+Sans:wght@400;700&family=Kalam:wght@400;700&family=Kaushan+Script:wght@400;700&family=Khand:wght@400;700&family=Laila:wght@400;700&family=Lato:wght@400;700&family=Libre+Baskerville:wght@400;700&family=Lobster&family=Lora:wght@400;700&family=Merriweather:wght@400;700&family=Modak&family=Montserrat:wght@400;700&family=Mukta:wght@400;700&family=Mukta+Mahee:wght@400;700&family=Mukta+Malayalam:wght@400;700&family=Mukta+Vaani:wght@400;700&family=Noto+Sans:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+Gurmukhi:wght@400;700&family=Noto+Serif:wght@400;700&family=Noto+Serif+Devanagari:wght@400;700&family=Noto+Serif+Gurmukhi:wght@400;700&family=Nunito:wght@400;700&family=Open+Sans:wght@400;700&family=Oswald:wght@400;700&family=Outfit:wght@400;700&family=Pacifico&family=Patrick+Hand&family=Permanent+Marker&family=Playfair+Display:wght@400;700&family=Plus+Jakarta+Sans:wght@400;700&family=Poppins:wght@400;700&family=PT+Sans:wght@400;700&family=PT+Serif:wght@400;700&family=Quicksand:wght@400;700&family=Rajdhani:wght@400;700&family=Raleway:wght@400;700&family=Righteous&family=Roboto:wght@400;700&family=Roboto+Mono:wght@400;700&family=Roboto+Slab:wght@400;700&family=Rokkitt:wght@400;700&family=Rozha+One&family=Rubik:wght@400;700&family=Sacramento&family=Satisfy&family=Shadows+Into+Light&family=Source+Code+Pro:wght@400;700&family=Space+Grotesk:wght@400;700&family=Teko:wght@400;700&family=Tiro+Devanagari+Hindi&family=Tiro+Gurmukhi&family=Ubuntu:wght@400;700&family=Varela+Round:wght@400;700&family=Work+Sans:wght@400;700&family=Yatra+One&family=Zeyada&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=4">
+
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -15,72 +23,119 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8471778660572541"
+    crossorigin="anonymous"></script>
 </head>
 <body>
-  <header class="navbar">
-    <div class="nav-inner">
-      <div class="brand">
-        <div class="brand-top">
-          <span class="brand-badge">PRO</span>
-          <span>DOCX STUDIO</span>
-        </div>
-        <span class="brand-sub">All-in-One Image, Photo Retouch &amp; PDF Toolkit</span>
-      </div>
-      <nav class="menu">
-        <a href="index.html" class="menu-btn">Image Resizer</a>
-        <a href="passport.html" class="menu-btn">Passport Photo</a>
-        <a href="watermark.html" class="menu-btn">Watermark Remover</a>
-        <a href="ai-photo.html" class="menu-btn">AI Photo Studio</a>
-        <a href="pdf-tools.html" class="menu-btn active">PDF Tools & Security</a>
-        <a href="pdf-editor.html" class="menu-btn">PDF Editor (Text/Img)</a>
-        <a href="pdf-form.html" class="menu-btn">PDF Form Filler</a>
-        <a href="join-edit.html" class="menu-btn">Join, Edit & Create</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container">
-    <section id="tab-pdf-resize" class="panel active">
+  <header class="navbar"><div class="nav-inner">
+    <div class="brand"><div class="brand-top"><span class="brand-badge">PRO</span><span>DOCX STUDIO</span></div><span class="brand-sub">All-in-One Image, Photo Retouch &amp; PDF Toolkit</span></div>
+    <nav class="menu"><a href="index.html" class="menu-btn">Image Resizer</a>
+      <a href="passport.html" class="menu-btn">Passport Photo</a>
+      <a href="studio-photo.html" class="menu-btn">Auto Studio Photo</a>
+      <a href="watermark.html" class="menu-btn">Watermark Remover</a>
+      <a href="pdf-tools.html" class="menu-btn active">PDF Tools &amp; Security</a>
+      <a href="pdf-editor.html" class="menu-btn">PDF Editor (Text/Img)</a>
+      <a href="pdf-form.html" class="menu-btn">PDF Form Filler</a>
+      <a href="join-edit.html" class="menu-btn">Join, Edit &amp; Create</a><a href="ai-photo.html" class="menu-btn">AI Photo Studio</a></nav>
+  </div></header>
+  <main class="container"><section id="tab-pdf-resize" class="panel active">
       <h1>Complete PDF Resize, Convert, Change, Crop &amp; Security Tools</h1>
-      <div class="tool-selector">
-        <select id="pdfToolSelect">
-          <optgroup label="SIZE & RESIZE">
-            <option value="resize_pdf_custom" selected>Resize / Increase PDF to Exact Target KB / MB</option>
-            <option value="resize_pdf_page">Resize PDF Page Dimensions (A4 / Letter / Legal)</option>
-          </optgroup>
-          <optgroup label="FROM PDF">
-            <option value="pdf_to_jpg">PDF to Images (JPG)</option>
-            <option value="pdf_to_word">PDF to Word (.doc)</option>
-            <option value="pdf_to_excel">PDF to Excel (.csv)</option>
-          </optgroup>
-          <optgroup label="TO PDF">
-            <option value="img_to_pdf">Images to PDF</option>
-            <option value="jpg_to_pdf_100">JPG to PDF Exact 100KB</option>
-            <option value="word_to_pdf">Word (.docx) to PDF</option>
-            <option value="excel_to_pdf">Excel (.xlsx / .csv) to PDF</option>
-            <option value="ppt_to_pdf">PowerPoint (.pptx) to PDF</option>
-          </optgroup>
-          <optgroup label="CHANGE PDF">
-            <option value="sign_pdf">Sign PDF (Add Signature)</option>
-            <option value="add_img_pdf">Add Image to PDF</option>
-            <option value="ocr_pdf">OCR PDF (Extract Searchable Text)</option>
-            <option value="page_num_pdf">Add Page Numbers to PDF</option>
-            <option value="watermark_pdf">Watermark PDF</option>
-            <option value="contrast_pdf">PDF Contrast &amp; Brightness Editor</option>
-            <option value="bw_pdf">PDF to Black and White</option>
-            <option value="merge_pdf">Merge PDFs</option>
-            <option value="split_pdf">Split PDF (Extract Pages)</option>
-          </optgroup>
-          <optgroup label="CROP PDF">
-            <option value="crop_pdf">Crop PDF Margins</option>
-            <option value="flipkart_crop">Flipkart Label Cropper (Auto 4×6 Label)</option>
-          </optgroup>
-          <optgroup label="SECURITY">
-            <option value="protect_pdf">Protect PDF (Set Password)</option>
-            <option value="unlock_pdf">Remove PDF Password (Unlock)</option>
-            <option value="redact_pdf">Redact PDF (Blackout Sensitive Area)</option>
-          </optgroup>
-        </select>
+      <style>
+        .pdf-tool-grid{margin:0 0 16px}
+        .pdf-tool-group{margin:0 0 14px}
+        .pdf-tool-group-title{font-size:.78rem;font-weight:800;letter-spacing:.6px;color:#0f766e;margin:0 0 8px;padding-left:2px;text-transform:uppercase}
+        .pdf-tool-buttons{display:flex;flex-wrap:wrap;gap:8px}
+        .pdf-tool-btn{appearance:none;border:1px solid #cbd5e1;background:#fff;color:#334155;padding:9px 12px;border-radius:8px;font:600 .82rem/1.3 inherit;cursor:pointer;transition:.15s;text-align:left}
+        .pdf-tool-btn:hover{border-color:#0f766e;color:#0f766e;background:#f0fdfa}
+        .pdf-tool-btn.active{background:#0f766e;color:#fff;border-color:#0f766e;box-shadow:0 4px 12px rgba(15,118,110,.25)}
+        .pdf-tool-btn:focus-visible{outline:3px solid rgba(15,118,110,.25);outline-offset:1px}
+        @media(max-width:640px){.pdf-tool-btn{flex:1 1 calc(50% - 8px)}}
+      </style>
+      <!-- Hidden select kept for JS compatibility -->
+      <select id="pdfToolSelect" style="display:none" aria-hidden="true" tabindex="-1">
+        <option value="resize_pdf_custom" selected>Resize / Increase PDF to Exact Target KB / MB</option>
+        <option value="resize_pdf_page">Resize PDF Page Dimensions (A4 / Letter / Legal)</option>
+        <option value="pdf_to_jpg">PDF to Images (JPG)</option>
+        <option value="pdf_to_word">PDF to Word (.doc)</option>
+        <option value="pdf_to_excel">PDF to Excel (.csv)</option>
+        <option value="img_to_pdf">Images to PDF</option>
+        <option value="jpg_to_pdf_100">JPG to PDF Exact 100KB</option>
+        <option value="word_to_pdf">Word (.docx) to PDF</option>
+        <option value="excel_to_pdf">Excel (.xlsx / .csv) to PDF</option>
+        <option value="ppt_to_pdf">PowerPoint (.pptx) to PDF</option>
+        <option value="sign_pdf">Sign PDF (Add Signature)</option>
+        <option value="add_img_pdf">Add Image to PDF</option>
+        <option value="ocr_pdf">OCR PDF (Extract Searchable Text)</option>
+        <option value="page_num_pdf">Add Page Numbers to PDF</option>
+        <option value="watermark_pdf">Watermark PDF</option>
+        <option value="contrast_pdf">PDF Contrast &amp; Brightness Editor</option>
+        <option value="bw_pdf">PDF to Black and White</option>
+        <option value="merge_pdf">Merge PDFs</option>
+        <option value="split_pdf">Split PDF (Extract Pages)</option>
+        <option value="crop_pdf">Crop PDF Margins</option>
+        <option value="crop_pdf_select">Crop PDF by Selection</option>
+        <option value="flipkart_crop">Flipkart Label Cropper (Auto 4×6 Label)</option>
+        <option value="protect_pdf">Protect PDF (Set Password)</option>
+        <option value="unlock_pdf">Remove PDF Password (Unlock)</option>
+        <option value="redact_pdf">Redact PDF (Blackout Sensitive Area)</option>
+      </select>
+
+      <div class="pdf-tool-grid" id="pdfToolGrid">
+        <div class="pdf-tool-group">
+          <div class="pdf-tool-group-title">Size &amp; Resize</div>
+          <div class="pdf-tool-buttons">
+            <button type="button" class="pdf-tool-btn active" data-tool="resize_pdf_custom">Resize / Increase PDF to Exact KB / MB</button>
+            <button type="button" class="pdf-tool-btn" data-tool="resize_pdf_page">Resize PDF Page (A4 / Letter / Legal)</button>
+          </div>
+        </div>
+        <div class="pdf-tool-group">
+          <div class="pdf-tool-group-title">From PDF</div>
+          <div class="pdf-tool-buttons">
+            <button type="button" class="pdf-tool-btn" data-tool="pdf_to_jpg">PDF to Images (JPG)</button>
+            <button type="button" class="pdf-tool-btn" data-tool="pdf_to_word">PDF to Word (.doc)</button>
+            <button type="button" class="pdf-tool-btn" data-tool="pdf_to_excel">PDF to Excel (.csv)</button>
+          </div>
+        </div>
+        <div class="pdf-tool-group">
+          <div class="pdf-tool-group-title">To PDF</div>
+          <div class="pdf-tool-buttons">
+            <button type="button" class="pdf-tool-btn" data-tool="img_to_pdf">Images to PDF</button>
+            <button type="button" class="pdf-tool-btn" data-tool="jpg_to_pdf_100">JPG to PDF Exact 100KB</button>
+            <button type="button" class="pdf-tool-btn" data-tool="word_to_pdf">Word (.docx) to PDF</button>
+            <button type="button" class="pdf-tool-btn" data-tool="excel_to_pdf">Excel (.xlsx / .csv) to PDF</button>
+            <button type="button" class="pdf-tool-btn" data-tool="ppt_to_pdf">PowerPoint (.pptx) to PDF</button>
+          </div>
+        </div>
+        <div class="pdf-tool-group">
+          <div class="pdf-tool-group-title">Change PDF</div>
+          <div class="pdf-tool-buttons">
+            <button type="button" class="pdf-tool-btn" data-tool="sign_pdf">Sign PDF</button>
+            <button type="button" class="pdf-tool-btn" data-tool="add_img_pdf">Add Image to PDF</button>
+            <button type="button" class="pdf-tool-btn" data-tool="ocr_pdf">OCR PDF (Extract Text)</button>
+            <button type="button" class="pdf-tool-btn" data-tool="page_num_pdf">Add Page Numbers</button>
+            <button type="button" class="pdf-tool-btn" data-tool="watermark_pdf">Watermark PDF</button>
+            <button type="button" class="pdf-tool-btn" data-tool="contrast_pdf">Contrast &amp; Brightness</button>
+            <button type="button" class="pdf-tool-btn" data-tool="bw_pdf">PDF to Black &amp; White</button>
+            <button type="button" class="pdf-tool-btn" data-tool="merge_pdf">Merge PDFs</button>
+            <button type="button" class="pdf-tool-btn" data-tool="split_pdf">Split PDF (Extract Pages)</button>
+          </div>
+        </div>
+        <div class="pdf-tool-group">
+          <div class="pdf-tool-group-title">Crop PDF</div>
+          <div class="pdf-tool-buttons">
+            <button type="button" class="pdf-tool-btn" data-tool="crop_pdf">Crop PDF Margins</button>
+            <button type="button" class="pdf-tool-btn" data-tool="crop_pdf_select">Crop PDF by Selection</button>
+            <button type="button" class="pdf-tool-btn" data-tool="flipkart_crop">Flipkart Label Cropper (4×6)</button>
+          </div>
+        </div>
+        <div class="pdf-tool-group">
+          <div class="pdf-tool-group-title">Security</div>
+          <div class="pdf-tool-buttons">
+            <button type="button" class="pdf-tool-btn" data-tool="protect_pdf">Protect PDF (Password)</button>
+            <button type="button" class="pdf-tool-btn" data-tool="unlock_pdf">Remove PDF Password</button>
+            <button type="button" class="pdf-tool-btn" data-tool="redact_pdf">Redact PDF (Blackout)</button>
+          </div>
+        </div>
       </div>
 
       <div class="inputs-row">
@@ -105,10 +160,48 @@
 
         <label id="pdfRangeLbl" class="hidden">Pages (e.g. 1-2): <input type="text" id="pdfRange" value="1-1"></label>
         <label id="pdfTextLbl" class="hidden">Watermark Text: <input type="text" id="pdfCustomText" placeholder="CONFIDENTIAL"></label>
+        <div id="pdfWmStyleBox" class="hidden" style="width:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:10px 0;">
+          <label>Font: <select class="font-selector-100" id="pdfWmFont" style="max-width:260px;"></select></label>
+          <label><input type="checkbox" id="pdfWmBold"> Bold</label>
+          <label>Color: <input type="color" id="pdfWmColor" value="#777777"></label>
+          <label>Size (pt): <input type="number" id="pdfWmSize" min="8" max="120" value="36" style="width:76px"></label>
+          <label>Opacity (%): <input type="number" id="pdfWmOpacity" min="5" max="100" value="45" style="width:70px"></label>
+          <label>Position:
+            <select id="pdfWmPosition"><option value="center">Center</option><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="custom">Custom</option></select>
+          </label>
+          <label>Direction:
+            <select id="pdfWmDirection"><option value="horizontal">Horizontal</option><option value="vertical">Vertical</option><option value="custom">Custom angle</option></select>
+          </label>
+          <label id="pdfWmRotationBox" class="hidden">Angle: <input type="number" id="pdfWmRotation" min="-180" max="180" value="35" style="width:70px">°</label>
+          <label id="pdfWmXBox" class="hidden">X (%): <input type="number" id="pdfWmX" min="0" max="100" value="50" style="width:70px"></label>
+          <label id="pdfWmYBox" class="hidden">Y (%): <input type="number" id="pdfWmY" min="0" max="100" value="50" style="width:70px"></label>
+        </div>
         <label id="pdfContrastLbl" class="hidden">Contrast (%): <input type="number" id="pdfContrastVal" value="140" min="50" max="250"></label>
         <label id="pdfPassLbl" class="hidden">PDF Password: <input type="password" id="pdfPasswordInput" placeholder="Enter password"></label>
         <label id="pdfCropLbl" class="hidden">Crop Margin % (T,R,B,L): <input type="text" id="pdfCropMargins" value="5,5,5,5" style="width:110px;"></label>
       </div>
+
+      <section id="pdfCropPreviewWrap" class="pdf-crop-preview-wrap hidden" aria-label="PDF crop preview">
+        <div class="pdf-crop-preview-toolbar">
+          <label>Preview page: <select id="pdfCropPage" aria-label="Choose preview page"></select></label>
+          <button type="button" class="chip" id="pdfCropResetBtn">Reset selection</button>
+          <span id="pdfCropSelectionHint" class="pdf-crop-hint">Drag on the page to select a crop area. Drag inside to move; drag a corner to resize.</span>
+        </div>
+        <div id="pdfCropPreviewStatus" class="pdf-crop-status" role="status">Choose a PDF file to see the crop preview.</div>
+        <div class="pdf-crop-scroll">
+          <div id="pdfCropStage" class="pdf-crop-stage">
+            <canvas id="pdfCropCanvas" aria-label="PDF page preview"></canvas>
+            <div id="pdfCropOverlay" class="pdf-crop-overlay" aria-label="Crop selection area">
+              <div id="pdfCropSelectionBox" class="pdf-crop-selection">
+                <i class="pdf-crop-handle nw" data-handle="nw"></i>
+                <i class="pdf-crop-handle ne" data-handle="ne"></i>
+                <i class="pdf-crop-handle sw" data-handle="sw"></i>
+                <i class="pdf-crop-handle se" data-handle="se"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div class="presets-row" id="pdfQuickPresets">
         <span>Quick PDF Target Size:</span>
@@ -128,10 +221,40 @@
         <textarea id="pdfExtractedText" readonly></textarea>
       </div>
       <div class="output-area" id="pdfOutput"></div>
-    </section>
-  </main>
+    </section><section class="docx-related" style="max-width:1080px;margin:28px auto;padding:18px;background:rgba(15,118,110,.07);border:1px solid rgba(15,118,110,.25);border-radius:14px">
+  <h2 style="font-size:1.05rem;margin:0 0 12px;color:#0f766e">More free tools</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:10px">
+<a href="pdf-editor.html" style="padding:9px 14px;border-radius:9px;background:#fff;border:1px solid #99f6e4;color:#0f766e;font-weight:700;text-decoration:none;font-size:.86rem">PDF Editor →</a>
+<a href="pdf-form.html" style="padding:9px 14px;border-radius:9px;background:#fff;border:1px solid #99f6e4;color:#0f766e;font-weight:700;text-decoration:none;font-size:.86rem">PDF Form Filler →</a>
+<a href="watermark.html" style="padding:9px 14px;border-radius:9px;background:#fff;border:1px solid #99f6e4;color:#0f766e;font-weight:700;text-decoration:none;font-size:.86rem">Watermark Remover →</a>
+  </div>
+</section>
 
-  <script src="js/shared.js"></script>
-  <script src="js/pdf-tools.js"></script>
+
+</main>
+  <!-- AdSense responsive ad unit -->
+  <div class="adsense-slot" style="width:100%;max-width:100%;margin:20px auto;text-align:center;min-height:100px;">
+    <!-- auto -->
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-8471778660572541"
+         data-ad-slot="9062089373"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+
+  <script src="js/source-shared.js?v=3"></script>
+  <script src="js/pdf-tools.js?v=6"></script>
+  <script src="js/auth-config.js?v=1"></script>
+  <script type="module" src="js/auth.js?v=1"></script>
+
+<div style="max-width:1080px;margin:16px auto 30px;padding:14px 18px;background:#0f172a;border-radius:12px;color:#e2e8f0;font-size:.85rem;text-align:center">
+&nbsp;·&nbsp; <a href="blog/resize-image-exact-kb-mb.html" style="color:#6ee7b7;font-weight:700;text-decoration:none">SEO articles</a>
+</div>
+<footer class="docx-traffic-status" style="max-width:1080px;margin:0 auto 24px;padding:12px 18px;background:#0f172a;color:#e2e8f0;border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;text-align:center;font-size:.8rem"><span style="display:inline-flex;align-items:center;gap:7px"><i style="width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.18)"></i><b>Live &amp; Indexed · Real visitor count</b></span><span>Google ✅</span><span>Bing / Yandex ✅</span><span>Sitemap active ✅</span><a href="https://mahadev-image-pdf-tools.onrender.com/" style="color:#6ee7b7;font-weight:700;text-decoration:none">Live site →</a></footer>
+<script src="js/traffic-counter.js"></script>
 </body>
 </html>
