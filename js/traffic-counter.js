@@ -45,7 +45,9 @@
       var g = await fetch(API + '/api/traffic', { cache: 'no-store' });
       if (!g.ok) throw new Error('GET ' + g.status);
       var d = await g.json();
-      inject('Total visits: ' + Number(d.total || 0) + ' · Today: ' + Number(d.today || 0));
+      var total = Number(d.total || 0);
+      var today = (d.today !== undefined && d.today !== null) ? Number(d.today || 0) : null;
+      inject(today === null ? ('Total visits: ' + total) : ('Total visits: ' + total + ' · Today: ' + today));
     } catch (e) {
       fallback();
     }
