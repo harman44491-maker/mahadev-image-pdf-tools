@@ -12,8 +12,17 @@
       document.getElementById('pdfTargetUnit').value = unit;
       updatePdfControls();
     }
+    function syncPdfToolButtons() {
+      const tool = document.getElementById('pdfToolSelect').value;
+      document.querySelectorAll('.pdf-tool-btn[data-tool]').forEach(btn => {
+        const active = btn.dataset.tool === tool;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
     function updatePdfControls() {
       const tool = document.getElementById('pdfToolSelect').value;
+      syncPdfToolButtons();
       document.getElementById('pdfTargetBox').classList.toggle('hidden', tool !== 'resize_pdf_custom');
       document.getElementById('pdfQuickPresets').classList.toggle('hidden', tool !== 'resize_pdf_custom');
       document.getElementById('pdfPageSizeBox').classList.toggle('hidden', tool !== 'resize_pdf_page');
@@ -32,6 +41,15 @@
       if (cropTool) loadPdfCropPreview();
     }
     document.getElementById('pdfToolSelect').onchange = updatePdfControls;
+    document.querySelectorAll('.pdf-tool-btn[data-tool]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const select = document.getElementById('pdfToolSelect');
+        select.value = btn.dataset.tool;
+        updatePdfControls();
+        document.getElementById('pdfRunBtn')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
+    syncPdfToolButtons();
 
     function clampCropPart(value) { return Math.max(0, Math.min(0.99, Number(value) || 0)); }
     function getPdfCropMargins() {
