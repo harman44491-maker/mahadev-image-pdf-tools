@@ -720,8 +720,17 @@
       return output.value;
     }
 
+    function syncJoinToolButtons() {
+      const v = document.getElementById('editToolSelect').value;
+      document.querySelectorAll('.join-tool-btn[data-tool]').forEach(btn => {
+        const active = btn.dataset.tool === v;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
     function updateEditToolUI() {
       const v = document.getElementById('editToolSelect').value;
+      syncJoinToolButtons();
       document.getElementById('sigPadWrap').classList.toggle('hidden', v !== 'sig_maker');
       document.getElementById('hwTextWrap').classList.toggle('hidden', v !== 'text_handwriting');
       document.getElementById('edImgFileLbl').classList.toggle('hidden', ['sig_maker', 'text_handwriting', 'latex_img'].includes(v));
@@ -746,6 +755,13 @@
       renderLiveEditPreview();
     }
     document.getElementById('editToolSelect').onchange = updateEditToolUI;
+    document.querySelectorAll('.join-tool-btn[data-tool]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('editToolSelect').value = btn.dataset.tool;
+        updateEditToolUI();
+        document.getElementById('editRunBtn')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    });
     document.getElementById('editText1').addEventListener('input', () => refreshEditIndicText(true));
     document.getElementById('hwLongText').addEventListener('input', () => refreshEditIndicText(true));
     document.getElementById('editFontFamily').addEventListener('change', () => refreshEditIndicText(true));
