@@ -66,6 +66,64 @@
     return [r / n, g / n, b / n];
   }
 
+  // Fast path: MediaPipe selfie segmentation (no 88 MB model download).
+  // Falls back to border-colour removal if the CDN model cannot load.
+  function fastCutout(img, onProgress) {
+    return new Promise(resolve => {
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+      let settled = false;
+      const fallback = () => {
+        if (settled) return;
+        settled = true;
+        try { resolve(fallbackRemoveBackgroundByBorderColor(img, w, h)); }
+        catch (_) {
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0);
+          resolve(c);
+        }
+      };
+      if (typeof SelfieSegmentation === 'undefined') { fallback(); return; }
+      const finish = canvas => { if (!settled) { settled = true; resolve(canvas); } };
+      const timer = setTimeout(() => { try { fallback(); } catch (_) {} }, 15000);
+
+      try {
+        const seg = new SelfieSegmentation({
+          locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+        });
+        seg.setOptions({ modelSelection: 1 });
+        if (onProgress) onProgress('AI background remove ho raha hai (fast)...');
+        seg.onResults(results => {
+          clearTimeout(timer);
+          if (settled) return;
+          try {
+            if (!results || !results.segmentationMask) { fallback(); return; }
+            const mask = buildAlphaMaskFromSegmentation(results.segmentationMask, w, h);
+            const cut = document.createElement('canvas');
+            cut.width = w; cut.height = h;
+            const ctx = cut.getContext('2d');
+            ctx.drawImage(results.image || img, 0, 0, w, h);
+            ctx.globalCompositeOperation = 'destination-in';
+            ctx.drawImage(mask, 0, 0, w, h);
+            ctx.globalCompositeOperation = 'source-over';
+            if (typeof stripCurtainFringeFromCutout === 'function') stripCurtainFringeFromCutout(cut);
+            if (typeof widenEarsAndHair === 'function') widenEarsAndHair(cut, img);
+            try { seg.close(); } catch (_) {}
+            finish(cut);
+          } catch (_) {
+            try { seg.close(); } catch (_) {}
+            fallback();
+          }
+        });
+        seg.send({ image: img }).catch(() => { clearTimeout(timer); fallback(); });
+      } catch (_) {
+        clearTimeout(timer);
+        fallback();
+      }
+    });
+  }
+
   // Removes the white/grey halo that shows on hair strands and clothing contours.
   // 1) hard threshold on soft mask  2) un-mix background colour from edge pixels
   // 3) drop detached bright wisks  4) keep only confidently-solid edge pixels.
@@ -308,10 +366,15 @@
     out.replaceChildren();
 
     // Use toBlob through the shared helper for consistent error handling.
+    const eagerCard = card => {
+      const img = card && card.querySelector('img');
+      if (img) img.loading = 'eager'; // shared helper defaults to lazy — thumbnails must show immediately
+      return card;
+    };
     if (sheetMode === 'single' || sheetMode === 'both') {
       toBlob(finalCanvas, 'image/jpeg', 0.97).then(blob => {
-        addDownloadCard(out, blob, `passport_${label}_HD.jpg`,
-          `HD Passport (${finalCanvas.width}×${finalCanvas.height}px)`);
+        eagerCard(addDownloadCard(out, blob, `passport_${label}_HD.jpg`,
+          `HD Passport (${finalCanvas.width}×${finalCanvas.height}px)`));
       });
     }
     if (sheetMode !== 'single') {
@@ -333,8 +396,8 @@
         x = gap; y += ph + gap;
       }
       toBlob(sCanvas, 'image/jpeg', 0.96).then(blob => {
-        addDownloadCard(out, blob, `passport_print_sheet_${sheetType}.jpg`,
-          `${drawn} HD copies on ${sheetType.toUpperCase()} sheet`);
+        eagerCard(addDownloadCard(out, blob, `passport_print_sheet_${sheetType}.jpg`,
+          `${drawn} HD copies on ${sheetType.toUpperCase()} sheet`));
       });
     }
   }
@@ -349,6 +412,40 @@
     return { pw, ph };
   }
 
+  async function generateWithChatGptAI(file, opts) {
+    const apiBase = String(window.DOCX_API_URL || '').replace(/\/+$/, '');
+    if (!apiBase) throw new Error('ChatGPT AI backend URL configured nahi hai (window.DOCX_API_URL missing).');
+
+    const form = new FormData();
+    form.append('image', file, file.name || 'photo.jpg');
+    form.append('frame', opts.frameText);
+    form.append('quality', 'High Resolution – 2×');
+    form.append('enhance', opts.hd ? 'true' : 'false');
+    form.append('background', opts.bg);
+    form.append('look', opts.look);
+    form.append('backgroundColor', opts.customColor || '#ffffff');
+
+    setStatus('🚀 ChatGPT AI (OpenAI Images) photo edit kar raha hai... 10–30 sec lag sakte hain.');
+    const res = await fetch(apiBase + '/api/studio-photo', {
+      method: 'POST',
+      body: form
+    });
+
+    const ct = String(res.headers.get('content-type') || '').toLowerCase();
+    if (!res.ok) {
+      let msg = 'ChatGPT AI request failed (' + res.status + ').';
+      try {
+        if (ct.includes('application/json')) msg = (await res.json()).error || msg;
+        else msg = (await res.text()).slice(0, 300) || msg;
+      } catch (_) {}
+      throw new Error(msg);
+    }
+
+    const blob = await res.blob();
+    if (!blob || !blob.size) throw new Error('ChatGPT AI ne koi image return nahi ki.');
+    return await loadImg(URL.createObjectURL(blob));
+  }
+
   async function generate(reuseCutout) {
     if (state.busy) return;
     const file = $('ppFile').files && $('ppFile').files[0];
@@ -359,9 +456,48 @@
     $('ppRelookBtn').disabled = true;
     const useAI = $('ppAutoWhiteBg').checked;
     const edgeClean = $('ppEdgeClean').checked;
-    const key = [fileKey(file), useAI ? 'ai' : 'plain', edgeClean ? 'clean' : 'raw'].join('|');
+    const hdHair = $('ppHdHairAI').checked;
+    const chatAI = $('ppChatAI') && $('ppChatAI').checked;
+    const look = $('ppLook').value;
+    const bg = $('ppBg').value;
+    const customColor = $('ppBgColor').value;
+    const { pw, ph } = getTargetSize();
+    const hd = $('ppHdRetouch').checked;
+    const key = [fileKey(file), chatAI ? 'chatai' : useAI ? (hdHair ? 'hdai' : 'fast') : 'plain', edgeClean ? 'clean' : 'raw'].join('|');
 
     try {
+      // ChatGPT/OpenAI Images engine: best quality background+edges+look in one AI pass.
+      if (chatAI) {
+        setStatus('Loading photo...');
+        const url = URL.createObjectURL(file);
+        const img = await loadImg(url);
+        state.img = img;
+        if (state.sourceUrl) URL.revokeObjectURL(state.sourceUrl);
+        state.sourceUrl = url;
+        state.cutout = null;
+        state.key = '';
+
+        const aiImg = await generateWithChatGptAI(file, {
+          frameText: $('ppSizePreset').selectedOptions[0].text,
+          hd, bg, look, customColor
+        });
+        setStatus('AI result ko passport size me fit kar raha hoon...');
+        const aiCanvas = document.createElement('canvas');
+        aiCanvas.width = aiImg.naturalWidth || aiImg.width;
+        aiCanvas.height = aiImg.naturalHeight || aiImg.height;
+        aiCanvas.getContext('2d').drawImage(aiImg, 0, 0);
+
+        let finalCanvas = fitToFrame(aiCanvas, pw, ph, hd);
+        if ($('ppBorder').checked) finalCanvas = addBorder(finalCanvas);
+        const singleBlob = await toBlob(finalCanvas, 'image/jpeg', 0.97);
+        buildCompare(singleBlob);
+        buildOutputs(finalCanvas, $('ppSheet').value,
+          Math.max(1, Math.min(48, parseInt($('ppCopies').value, 10) || 8)),
+          pw, ph, `chatai_${look}_${bg}`);
+        hideStatus();
+        return;
+      }
+
       if (reuseCutout && state.cutout && state.key === key) {
         setStatus('AI cutout ready — applying new look...');
       } else {
@@ -374,10 +510,11 @@
 
         let cutout;
         if (useAI) {
-          if (typeof runSelfieSegmentation !== 'function') {
-            throw new Error('AI background engine did not load. Please refresh the page and try again.');
+          if (hdHair && typeof runSelfieSegmentation === 'function') {
+            cutout = await runSelfieSegmentation(img, 'transparent', 12, '#ffffff', msg => setStatus(msg));
+          } else {
+            cutout = await fastCutout(img, msg => setStatus(msg));
           }
-          cutout = await runSelfieSegmentation(img, 'transparent', 12, '#ffffff', msg => setStatus(msg));
           setStatus('Cleaning hair & clothing edges — removing white marks...');
           cutout = defringeCutout(cutout, sampleBackgroundRGB(img), edgeClean);
         } else {
@@ -397,12 +534,9 @@
         smooth: Number($('ppSmooth').value),
         sharp: Number($('ppSharp').value)
       };
-      const look = $('ppLook').value;
       const graded = gradeCutout(state.cutout, look, adj);
-      const composed = composeWithBackground(graded, $('ppBg').value, $('ppBgColor').value);
+      const composed = composeWithBackground(graded, bg, customColor);
 
-      const { pw, ph } = getTargetSize();
-      const hd = $('ppHdRetouch').checked;
       let finalCanvas = fitToFrame(composed, pw, ph, hd);
       if ($('ppBorder').checked) finalCanvas = addBorder(finalCanvas);
 
@@ -410,7 +544,7 @@
       buildCompare(singleBlob);
       buildOutputs(finalCanvas, $('ppSheet').value,
         Math.max(1, Math.min(48, parseInt($('ppCopies').value, 10) || 8)),
-        pw, ph, `${look}_${$('ppBg').value}`);
+        pw, ph, `${look}_${bg}`);
 
       hideStatus();
     } catch (err) {
@@ -426,7 +560,7 @@
   function scheduleRelook() {
     if (!state.cutout) return;
     clearTimeout(state.relookTimer);
-    state.relookTimer = setTimeout(() => generate(true), 350);
+    state.relookTimer = setTimeout(() => generate(true), 150);
   }
 
   function bindSlider(id, outId) {

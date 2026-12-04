@@ -85,56 +85,72 @@ app.get("/api/config", (_req, res) => {
   });
 });
 
-// ---------- Real visitor analytics ----------
-// Uses Supabase table `site_visits` when available; otherwise falls back to a
-// server-side JSON file so counting works without any extra setup.
+// ---------- Persistent total visitor counter (Supabase Storage, no SQL setup) ----------
+// Total is stored in a JSON object in Supabase Storage, so it survives daily
+// restarts and redeploys. Local traffic.json is only a fallback.
+const TRAFFIC_BUCKET = "site-data";
+const TRAFFIC_OBJECT = "traffic.json";
 const TRAFFIC_FILE = path.join(process.cwd(), "traffic.json");
-let fileTraffic = { total: 0, today: 0, date: "", paths: {} };
+let bucketReady = false;
+
+let fileTraffic = { total: 0, paths: {} };
 try {
   const raw = JSON.parse(fs.readFileSync(TRAFFIC_FILE, "utf8"));
-  if (raw && typeof raw === "object") fileTraffic = { ...fileTraffic, ...raw, paths: raw.paths || {} };
+  if (raw && typeof raw === "object") fileTraffic = { total: Number(raw.total || 0), paths: raw.paths || {} };
 } catch (_) {}
 
-function todayKey() { return new Date().toISOString().slice(0, 10); }
 function normalizePath(p) {
   const s = String(p || "/");
   return (s.startsWith("/") ? s : "/" + s).slice(0, 120).replace(/[^\w\-./?=&%]/g, "");
 }
-function persistFileTraffic() {
+function persistLocal() {
   try { fs.writeFileSync(TRAFFIC_FILE, JSON.stringify(fileTraffic)); } catch (_) {}
 }
-function refreshFileDay() {
-  const d = todayKey();
-  if (fileTraffic.date !== d) { fileTraffic.date = d; fileTraffic.today = 0; persistFileTraffic(); }
+
+async function ensureBucket() {
+  if (!supabaseAdmin || bucketReady) return;
+  try {
+    const { data, error } = await supabaseAdmin.storage.getBucket(TRAFFIC_BUCKET);
+    if (error || !data) await supabaseAdmin.storage.createBucket(TRAFFIC_BUCKET, { public: false });
+    bucketReady = true;
+  } catch (_) {}
 }
-refreshFileDay();
+async function readRemote() {
+  if (!supabaseAdmin) return null;
+  await ensureBucket();
+  try {
+    const { data, error } = await supabaseAdmin.storage.from(TRAFFIC_BUCKET).download(TRAFFIC_OBJECT);
+    if (error || !data) return null;
+    const obj = JSON.parse(await data.text());
+    return Number.isFinite(Number(obj.total)) ? { total: Number(obj.total), paths: obj.paths || {} } : null;
+  } catch (_) { return null; }
+}
+async function writeRemote(obj) {
+  if (!supabaseAdmin) return false;
+  await ensureBucket();
+  try {
+    const { error } = await supabaseAdmin.storage.from(TRAFFIC_BUCKET)
+      .upload(TRAFFIC_OBJECT, Buffer.from(JSON.stringify(obj), "utf8"), { upsert: true, contentType: "application/json" });
+    return !error;
+  } catch (_) { return false; }
+}
 
 async function recordVisit(p) {
-  if (supabaseAdmin) {
-    try {
-      const { error } = await supabaseAdmin.from("site_visits").insert({ path: p });
-      if (!error) return "supabase";
-    } catch (_) {}
-  }
-  refreshFileDay();
-  fileTraffic.total += 1;
-  fileTraffic.today += 1;
-  fileTraffic.paths[p] = (fileTraffic.paths[p] || 0) + 1;
-  persistFileTraffic();
-  return "file";
+  const remote = await readRemote();
+  const base = remote || fileTraffic;
+  const total = Number(base.total || 0) + 1;
+  const paths = { ...(base.paths || {}) };
+  paths[p] = (paths[p] || 0) + 1;
+  fileTraffic = { total, paths };
+  persistLocal();
+  const ok = await writeRemote(fileTraffic);
+  return ok ? "supabase-storage" : "file";
 }
 
 async function getTraffic() {
-  if (supabaseAdmin) {
-    try {
-      const since = new Date(); since.setUTCHours(0, 0, 0, 0);
-      const { count: total, error: e1 } = await supabaseAdmin.from("site_visits").select("*", { count: "exact", head: true });
-      const { count: today, error: e2 } = await supabaseAdmin.from("site_visits").select("*", { count: "exact", head: true }).gte("created_at", since.toISOString());
-      if (!e1 && !e2 && total !== null) return { total, today: today || 0, source: "supabase" };
-    } catch (_) {}
-  }
-  refreshFileDay();
-  return { total: fileTraffic.total, today: fileTraffic.today, paths: fileTraffic.paths, source: "file" };
+  const remote = await readRemote();
+  const src = remote || fileTraffic;
+  return { total: Number(src.total || 0), paths: src.paths || {}, source: remote ? "supabase-storage" : "file" };
 }
 
 app.post("/api/traffic", async (req, res) => {
@@ -599,12 +615,35 @@ app.post("/api/studio-photo", rateLimit, upload.single("image"), async (req, res
     const frame = String(req.body.frame || "Reference Style (1232 × 1277)").slice(0, 100);
     const quality = String(req.body.quality || "High Resolution – 2×").slice(0, 80);
     const enhance = req.body.enhance !== "false";
+    const background = String(req.body.background || "white").slice(0, 40);
+    const look = String(req.body.look || "natural").slice(0, 40);
+    const rawColor = String(req.body.backgroundColor || "#ffffff").slice(0, 10);
+    const customColor = /^#[0-9a-f]{6}$/i.test(rawColor) ? rawColor : "#ffffff";
+
+    const backgroundInstructions = {
+      white: "Replace the entire original background with a perfectly clean, evenly lit, pure white (#FFFFFF) seamless studio background.",
+      softwhite: "Replace the entire original background with a very light soft studio white gradient (#FFFFFF centre to #F1F5F9 edges), clean and even.",
+      blue: "Replace the entire original background with a smooth light passport-blue seamless background (#EAF2FF), clean and even.",
+      grey: "Replace the entire original background with a smooth neutral light grey seamless background (#F1F5F9), clean and even.",
+      custom: "Replace the entire original background with a perfectly clean seamless background of exactly this colour: " + customColor + "."
+    };
+    const lookInstructions = {
+      natural: "Keep completely natural colours and realistic photographic detail. No stylisation.",
+      studio: "Apply a bright professional studio-glow look with soft balanced light and subtle clarity, still completely realistic.",
+      soft: "Apply a gentle flattering portrait look with very soft skin smoothing that preserves natural skin texture. No heavy beauty filter.",
+      crisp: "Apply a crisp, high-detail, slightly higher-contrast editorial look with sharp photographic detail.",
+      warm: "Apply a warm classic tone with slightly warmer highlights and gentle contrast, natural skin colour.",
+      cool: "Apply a cool professional tone with clean neutral-cool highlights, natural skin colour."
+    };
+
     const prompt = [
       "Edit the uploaded portrait photo into a realistic professional studio/passport-style portrait.",
       "IDENTITY PRESERVATION IS THE HIGHEST PRIORITY: keep the exact same person, recognizable facial identity, facial geometry, eyes, nose, mouth, expression, skin tone, age appearance, pose, camera angle and clothing. Do not beautify, reshape, slim, age, de-age, or replace the face or body.",
-      "Replace the entire original background with a perfectly clean, evenly lit, pure white (#FFFFFF) seamless studio background.",
+      backgroundInstructions[background] || backgroundInstructions.white,
+      "Remove the old background with a precise professional cutout. The contour around hair strands and clothing must be perfectly clean: absolutely no white, grey or coloured halo, no leftover background fragments, no jagged edge marks, no fringe streaks. Preserve fine natural hair strands and the natural hairline.",
       "Neatly groom only obvious stray flyaway hairs around the outer hair silhouette. Create a tidy, natural, softly rounded crown and clean lower hair outline while preserving the original hairstyle, hair length, parting, texture, density, color and natural hairline. Do not invent bangs, add hair, remove substantial hair, or make the hairstyle artificial.",
       "Preserve natural skin texture and realistic detail. Keep clothing and all visible accessories unchanged. Use balanced, soft, neutral studio lighting and crisp photographic detail.",
+      lookInstructions[look] || lookInstructions.natural,
       "Do not add text, borders, watermarks, props, jewelry, makeup, or decorative effects.",
       "Requested frame: " + frame + ". Requested output quality: " + quality + ".",
       enhance ? "Apply only subtle professional exposure and clarity correction; keep natural colors." : "Do not apply extra beauty, exposure, or sharpening effects.",
