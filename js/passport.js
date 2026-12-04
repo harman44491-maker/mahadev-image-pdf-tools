@@ -412,40 +412,6 @@
     return { pw, ph };
   }
 
-  async function generateWithChatGptAI(file, opts) {
-    const apiBase = String(window.DOCX_API_URL || '').replace(/\/+$/, '');
-    if (!apiBase) throw new Error('ChatGPT AI backend URL configured nahi hai (window.DOCX_API_URL missing).');
-
-    const form = new FormData();
-    form.append('image', file, file.name || 'photo.jpg');
-    form.append('frame', opts.frameText);
-    form.append('quality', 'High Resolution – 2×');
-    form.append('enhance', opts.hd ? 'true' : 'false');
-    form.append('background', opts.bg);
-    form.append('look', opts.look);
-    form.append('backgroundColor', opts.customColor || '#ffffff');
-
-    setStatus('🚀 ChatGPT AI (OpenAI Images) photo edit kar raha hai... 10–30 sec lag sakte hain.');
-    const res = await fetch(apiBase + '/api/studio-photo', {
-      method: 'POST',
-      body: form
-    });
-
-    const ct = String(res.headers.get('content-type') || '').toLowerCase();
-    if (!res.ok) {
-      let msg = 'ChatGPT AI request failed (' + res.status + ').';
-      try {
-        if (ct.includes('application/json')) msg = (await res.json()).error || msg;
-        else msg = (await res.text()).slice(0, 300) || msg;
-      } catch (_) {}
-      throw new Error(msg);
-    }
-
-    const blob = await res.blob();
-    if (!blob || !blob.size) throw new Error('ChatGPT AI ne koi image return nahi ki.');
-    return await loadImg(URL.createObjectURL(blob));
-  }
-
   async function generate(reuseCutout) {
     if (state.busy) return;
     const file = $('ppFile').files && $('ppFile').files[0];
@@ -457,47 +423,14 @@
     const useAI = $('ppAutoWhiteBg').checked;
     const edgeClean = $('ppEdgeClean').checked;
     const hdHair = $('ppHdHairAI').checked;
-    const chatAI = $('ppChatAI') && $('ppChatAI').checked;
     const look = $('ppLook').value;
     const bg = $('ppBg').value;
     const customColor = $('ppBgColor').value;
     const { pw, ph } = getTargetSize();
     const hd = $('ppHdRetouch').checked;
-    const key = [fileKey(file), chatAI ? 'chatai' : useAI ? (hdHair ? 'hdai' : 'fast') : 'plain', edgeClean ? 'clean' : 'raw'].join('|');
+    const key = [fileKey(file), useAI ? (hdHair ? 'hdai' : 'fast') : 'plain', edgeClean ? 'clean' : 'raw'].join('|');
 
     try {
-      // ChatGPT/OpenAI Images engine: best quality background+edges+look in one AI pass.
-      if (chatAI) {
-        setStatus('Loading photo...');
-        const url = URL.createObjectURL(file);
-        const img = await loadImg(url);
-        state.img = img;
-        if (state.sourceUrl) URL.revokeObjectURL(state.sourceUrl);
-        state.sourceUrl = url;
-        state.cutout = null;
-        state.key = '';
-
-        const aiImg = await generateWithChatGptAI(file, {
-          frameText: $('ppSizePreset').selectedOptions[0].text,
-          hd, bg, look, customColor
-        });
-        setStatus('AI result ko passport size me fit kar raha hoon...');
-        const aiCanvas = document.createElement('canvas');
-        aiCanvas.width = aiImg.naturalWidth || aiImg.width;
-        aiCanvas.height = aiImg.naturalHeight || aiImg.height;
-        aiCanvas.getContext('2d').drawImage(aiImg, 0, 0);
-
-        let finalCanvas = fitToFrame(aiCanvas, pw, ph, hd);
-        if ($('ppBorder').checked) finalCanvas = addBorder(finalCanvas);
-        const singleBlob = await toBlob(finalCanvas, 'image/jpeg', 0.97);
-        buildCompare(singleBlob);
-        buildOutputs(finalCanvas, $('ppSheet').value,
-          Math.max(1, Math.min(48, parseInt($('ppCopies').value, 10) || 8)),
-          pw, ph, `chatai_${look}_${bg}`);
-        hideStatus();
-        return;
-      }
-
       if (reuseCutout && state.cutout && state.key === key) {
         setStatus('AI cutout ready — applying new look...');
       } else {
