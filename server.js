@@ -93,10 +93,21 @@ const TRAFFIC_OBJECT = "traffic.json";
 const TRAFFIC_FILE = path.join(process.cwd(), "traffic.json");
 let bucketReady = false;
 
-let fileTraffic = { total: 0, paths: {} };
+function todayKey() {
+  return new Date().toISOString().slice(0, 10); // UTC YYYY-MM-DD
+}
+let fileTraffic = { total: 0, paths: {}, daily: {} };
+let lastKnownTotal = 0;
 try {
   const raw = JSON.parse(fs.readFileSync(TRAFFIC_FILE, "utf8"));
-  if (raw && typeof raw === "object") fileTraffic = { total: Number(raw.total || 0), paths: raw.paths || {} };
+  if (raw && typeof raw === "object") {
+    fileTraffic = {
+      total: Math.max(0, Number(raw.total || 0)),
+      paths: raw.paths && typeof raw.paths === "object" ? raw.paths : {},
+      daily: raw.daily && typeof raw.daily === "object" ? raw.daily : {}
+    };
+    lastKnownTotal = fileTraffic.total;
+  }
 } catch (_) {}
 
 function normalizePath(p) {
@@ -105,6 +116,24 @@ function normalizePath(p) {
 }
 function persistLocal() {
   try { fs.writeFileSync(TRAFFIC_FILE, JSON.stringify(fileTraffic)); } catch (_) {}
+}
+function safeTraffic(obj) {
+  const total = Math.max(0, Number(obj?.total || 0));
+  return {
+    total,
+    paths: obj?.paths && typeof obj.paths === "object" ? obj.paths : {},
+    daily: obj?.daily && typeof obj.daily === "object" ? obj.daily : {}
+  };
+}
+function mergeTraffic(a, b) {
+  // Never let counters go backwards on transient storage failures/restarts.
+  const A = safeTraffic(a), B = safeTraffic(b);
+  const daily = { ...A.daily };
+  for (const [k, v] of Object.entries(B.daily)) daily[k] = Math.max(Number(daily[k] || 0), Number(v || 0));
+  const paths = { ...A.paths };
+  for (const [k, v] of Object.entries(B.paths)) paths[k] = Math.max(Number(paths[k] || 0), Number(v || 0));
+  const total = Math.max(A.total, B.total, lastKnownTotal);
+  return { total, paths, daily };
 }
 
 async function ensureBucket() {
@@ -122,7 +151,7 @@ async function readRemote() {
     const { data, error } = await supabaseAdmin.storage.from(TRAFFIC_BUCKET).download(TRAFFIC_OBJECT);
     if (error || !data) return null;
     const obj = JSON.parse(await data.text());
-    return Number.isFinite(Number(obj.total)) ? { total: Number(obj.total), paths: obj.paths || {} } : null;
+    return Number.isFinite(Number(obj?.total)) ? safeTraffic(obj) : null;
   } catch (_) { return null; }
 }
 async function writeRemote(obj) {
@@ -137,26 +166,41 @@ async function writeRemote(obj) {
 
 async function recordVisit(p) {
   const remote = await readRemote();
-  const base = remote || fileTraffic;
-  const total = Number(base.total || 0) + 1;
-  const paths = { ...(base.paths || {}) };
-  paths[p] = (paths[p] || 0) + 1;
-  fileTraffic = { total, paths };
+  const base = mergeTraffic(fileTraffic, remote || { total: 0, paths: {}, daily: {} });
+  const day = todayKey();
+  const total = Math.max(base.total, lastKnownTotal) + 1;
+  const paths = { ...base.paths };
+  const daily = { ...base.daily };
+  paths[p] = (Number(paths[p] || 0) + 1);
+  daily[day] = (Number(daily[day] || 0) + 1);
+  fileTraffic = { total, paths, daily };
+  lastKnownTotal = Math.max(lastKnownTotal, total);
   persistLocal();
   const ok = await writeRemote(fileTraffic);
+  // If remote write failed, keep local; next read will merge and not go below lastKnownTotal.
   return ok ? "supabase-storage" : "file";
 }
 
 async function getTraffic() {
   const remote = await readRemote();
-  const src = remote || fileTraffic;
-  return { total: Number(src.total || 0), paths: src.paths || {}, source: remote ? "supabase-storage" : "file" };
+  const src = mergeTraffic(fileTraffic, remote || { total: 0, paths: {}, daily: {} });
+  fileTraffic = src;
+  lastKnownTotal = Math.max(lastKnownTotal, src.total);
+  persistLocal();
+  const day = todayKey();
+  return {
+    total: Number(src.total || 0),
+    today: Number(src.daily?.[day] || 0),
+    paths: src.paths || {},
+    source: remote ? "supabase-storage" : "file"
+  };
 }
 
 app.post("/api/traffic", async (req, res) => {
   try {
     const source = await recordVisit(normalizePath(req.body?.path));
-    res.json({ ok: true, source });
+    const stats = await getTraffic();
+    res.json({ ok: true, source, total: stats.total, today: stats.today });
   } catch (error) {
     res.status(500).json({ error: error.message || "Could not record visit." });
   }
