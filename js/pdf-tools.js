@@ -343,18 +343,31 @@
           const targetVal = parseFloat(document.getElementById('pdfTargetSize').value) || 150;
           const unitStr = document.getElementById('pdfTargetUnit').value;
           const exactTargetBytes = Math.round(targetVal * (unitStr === 'MB' ? 1048576 : 1024));
-          // Keep the PDF digital: do NOT rasterize pages to JPEG and do NOT reduce
-          // page resolution. Copy original pages/resources with pdf-lib.
-          const srcBytes = await files[0].arrayBuffer();
-          const srcDoc = await PDFLib.PDFDocument.load(srcBytes, { ignoreEncryption: true });
-          const outDoc = await PDFLib.PDFDocument.create();
-          const pageIndices = srcDoc.getPageIndices();
-          const copiedPages = await outDoc.copyPages(srcDoc, pageIndices);
-          copiedPages.forEach(p => outDoc.addPage(p));
-          const validPdfBytes = await outDoc.save();
-          const finalBytes = padPdfToExactBytesSafe(validPdfBytes, exactTargetBytes);
+          const targetKB = exactTargetBytes / 1024;
+          let validPdfBytes = null;
+          let modeLabel = 'Digital preserved';
+
+          if (typeof window.Pi7Compress === 'undefined' || typeof window.Pi7Compress.compress !== 'function') {
+            throw new Error('Pi7-style compressor could not load. Check internet and retry.');
+          }
+          // Pi7-style safe compressor: re-encode embedded images, preserve text/fonts
+          // where possible, hit exact target, fallback safely when needed.
+          let sourceFile = files[0];
+          if (typeof window.Pi7PDF !== 'undefined' && typeof window.Pi7PDF.prepare === 'function') {
+            const prepared = await window.Pi7PDF.prepare(sourceFile, {});
+            if (prepared) sourceFile = prepared;
+          }
+          const srcBytes = new Uint8Array(await sourceFile.arrayBuffer());
+          const compressed = await window.Pi7Compress.compress(srcBytes, {
+            targetKB,
+            onProgress: msg => { document.getElementById('pdfStatus').textContent = msg; }
+          });
+          validPdfBytes = compressed.bytes || compressed.pdf || compressed;
+          modeLabel = compressed.reachedKB ? `Kept text where possible · ${Number(compressed.reachedKB).toFixed(1)} KB` : 'Pi7-style compressed';
+
+          const finalBytes = padPdfToExactBytesSafe(validPdfBytes instanceof Uint8Array ? validPdfBytes : new Uint8Array(validPdfBytes), exactTargetBytes);
           const finalPdfBlob = new Blob([finalBytes], { type: 'application/pdf' });
-          addDownloadCard(out, finalPdfBlob, `resized_${targetVal}${unitStr.toLowerCase()}_${files[0].name.replace(/\.pdf$/i, '')}.pdf`, `Exact Size: ${(finalPdfBlob.size / 1024).toFixed(1)} KB`);
+          addDownloadCard(out, finalPdfBlob, `resized_${targetVal}${unitStr.toLowerCase()}_${files[0].name.replace(/\.pdf$/i, '')}.pdf`, `Exact Size target ${targetVal}${unitStr} · ${(finalPdfBlob.size / 1024).toFixed(1)} KB · ${modeLabel}`);
         }
 
         else if (tool === 'pdf_compress_keep') {
