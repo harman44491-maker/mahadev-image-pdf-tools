@@ -23,8 +23,8 @@
     function updatePdfControls() {
       const tool = document.getElementById('pdfToolSelect').value;
       syncPdfToolButtons();
-      document.getElementById('pdfTargetBox').classList.toggle('hidden', tool !== 'resize_pdf_custom');
-      document.getElementById('pdfQuickPresets').classList.toggle('hidden', tool !== 'resize_pdf_custom');
+      document.getElementById('pdfTargetBox').classList.toggle('hidden', tool !== 'resize_pdf_custom' && tool !== 'pdf_compress_keep');
+      document.getElementById('pdfQuickPresets').classList.toggle('hidden', tool !== 'resize_pdf_custom' && tool !== 'pdf_compress_keep');
       document.getElementById('pdfPageSizeBox').classList.toggle('hidden', tool !== 'resize_pdf_page');
       document.getElementById('pdfRangeLbl').classList.toggle('hidden', tool !== 'split_pdf');
       document.getElementById('pdfSecondFileBox').classList.toggle('hidden', !['sign_pdf', 'add_img_pdf'].includes(tool));
@@ -357,6 +357,27 @@
           addDownloadCard(out, finalPdfBlob, `resized_${targetVal}${unitStr.toLowerCase()}_${files[0].name.replace(/\.pdf$/i, '')}.pdf`, `Exact Size: ${(finalPdfBlob.size / 1024).toFixed(1)} KB`);
         }
 
+        else if (tool === 'pdf_compress_keep') {
+          const targetVal = parseFloat(document.getElementById('pdfTargetSize').value) || 150;
+          const unitStr = document.getElementById('pdfTargetUnit').value;
+          const targetKB = targetVal * (unitStr === 'MB' ? 1024 : 1);
+          if (typeof window.Pi7Compress === 'undefined' || typeof window.Pi7Compress.compress !== 'function') {
+            throw new Error('Pi7-style compressor could not load. Check internet and retry, or use PDF Compress + Keep Text.');
+          }
+          let sourceFile = files[0];
+          // Unlock encrypted PDFs locally if the Pi7 helper is present.
+          if (typeof window.Pi7PDF !== 'undefined' && typeof window.Pi7PDF.prepare === 'function') {
+            const prepared = await window.Pi7PDF.prepare(sourceFile, {});
+            if (prepared) sourceFile = prepared;
+          }
+          const bytes = new Uint8Array(await sourceFile.arrayBuffer());
+          const result = await window.Pi7Compress.compress(bytes, { targetKB, onProgress: msg => { document.getElementById('pdfStatus').textContent = msg; } });
+          const outBytes = result.bytes || result.pdf || result;
+          const outBlob = new Blob([outBytes], { type: 'application/pdf' });
+          const reached = result.reachedKB ? ` (${Number(result.reachedKB).toFixed(1)} KB)` : ` (${(outBlob.size / 1024).toFixed(1)} KB)`;
+          addDownloadCard(out, outBlob, `compressed_keep_text_${files[0].name.replace(/\.pdf$/i, '')}.pdf`, `Text/fonts preserved where possible${reached}`);
+        }
+
         else if (tool === 'resize_pdf_page') {
           const paper = document.getElementById('pdfPaperFormat').value;
           const dims = paper === 'letter' ? [612, 792] : paper === 'legal' ? [612, 1008] : [595.28, 841.89];
@@ -368,8 +389,8 @@
             const scale = Math.min(dims[0] / ep.width, dims[1] / ep.height);
             page.drawPage(ep, { x: (dims[0] - ep.width * scale) / 2, y: (dims[1] - ep.height * scale) / 2, width: ep.width * scale, height: ep.height * scale });
           }
-          const bytes = await newDoc.save();
-          addDownloadCard(out, new Blob([bytes], { type: 'application/pdf' }), `${paper}_${files[0].name}`, `Resized to ${paper.toUpperCase()}`);
+          const bytes = await newDoc.save({ useObjectStreams: true });
+          addDownloadCard(out, new Blob([bytes], { type: 'application/pdf' }), `${paper}_${files[0].name.replace(/\.pdf$/i, '')}.pdf`, `Resized to ${paper.toUpperCase()}`);
         }
 
         else if (tool === 'pdf_to_jpg') {
@@ -413,8 +434,8 @@
             const page = pdfDoc.addPage([emb.width, emb.height]);
             page.drawImage(emb, { x: 0, y: 0, width: emb.width, height: emb.height });
           }
-          let pdfBlob = new Blob([await pdfDoc.save()], { type: 'application/pdf' });
-          if (tool === 'jpg_to_pdf_100') pdfBlob = padBlobToExactBytes(pdfBlob, 100 * 1024, 'application/pdf');
+          let pdfBlob = new Blob([await pdfDoc.save({ useObjectStreams: true })], { type: 'application/pdf' });
+          if (tool === 'jpg_to_pdf_100') pdfBlob = new Blob([padPdfToExactBytesSafe(new Uint8Array(await pdfBlob.arrayBuffer()), 100 * 1024)], { type: 'application/pdf' });
           addDownloadCard(out, pdfBlob, 'images_to_pdf.pdf', `${(pdfBlob.size / 1024).toFixed(1)} KB`);
         }
 

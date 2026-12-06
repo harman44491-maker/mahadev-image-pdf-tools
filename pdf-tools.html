@@ -54,6 +54,7 @@
       <!-- Hidden select kept for JS compatibility -->
       <select id="pdfToolSelect" style="display:none" aria-hidden="true" tabindex="-1">
         <option value="resize_pdf_custom" selected>Resize / Increase PDF to Exact Target KB / MB</option>
+        <option value="pdf_compress_keep">PDF Compress + Keep Text (Pi7-style)</option>
         <option value="resize_pdf_page">Resize PDF Page Dimensions (A4 / Letter / Legal)</option>
         <option value="pdf_to_jpg">PDF to Images (JPG)</option>
         <option value="pdf_to_word">PDF to Word (.doc)</option>
@@ -85,6 +86,7 @@
           <div class="pdf-tool-group-title">Size &amp; Resize</div>
           <div class="pdf-tool-buttons">
             <button type="button" class="pdf-tool-btn active" data-tool="resize_pdf_custom">Resize / Increase PDF to Exact KB / MB</button>
+            <button type="button" class="pdf-tool-btn" data-tool="pdf_compress_keep">PDF Compress + Keep Text (Pi7-style)</button>
             <button type="button" class="pdf-tool-btn" data-tool="resize_pdf_page">Resize PDF Page (A4 / Letter / Legal)</button>
           </div>
         </div>
@@ -247,7 +249,11 @@
   </div>
 
   <script src="js/source-shared.js?v=3"></script>
-  <script src="js/pdf-tools.js?v=7"></script>
+  <!-- Pi7-style text-preserving PDF compressor (loads browser-local PDF engine; no file upload) -->
+  <script src="https://pdf.pi7.org/static/js/pi7_pdf_unlock.js?v=4"></script>
+  <script src="https://pdf.pi7.org/static/js/pi7_pdf_password.js?v=7"></script>
+  <script src="https://pdf.pi7.org/static/js/pi7_pdf_compress.js?v=20"></script>
+  <script src="js/pdf-tools.js?v=9"></script>
   <script src="js/auth-config.js?v=1"></script>
   <script type="module" src="js/auth.js?v=1"></script>
 
