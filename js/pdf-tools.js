@@ -262,6 +262,30 @@
       return await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not render watermark text.')), 'image/png'));
     }
 
+    // Pad a valid PDF up to an exact byte count WITHOUT inserting NULs or
+    // touching xref offsets. Appends whitespace/a PDF comment after %%EOF.
+    function padPdfToExactBytesSafe(pdfBytes, targetBytes) {
+      const src = pdfBytes instanceof Uint8Array ? pdfBytes : new Uint8Array(pdfBytes);
+      const target = Math.max(0, Math.floor(Number(targetBytes) || 0));
+      if (!target || src.length >= target) return src;
+      const padCount = target - src.length;
+      const pad = new Uint8Array(padCount);
+      if (padCount === 1) {
+        pad[0] = 10; // trailing newline
+      } else if (padCount === 2) {
+        pad[0] = 37; pad[1] = 10; // '%' + newline
+      } else {
+        pad.fill(88); // 'X'
+        pad[0] = 10;   // own line
+        pad[1] = 37;   // '%'
+        pad[padCount - 1] = 10; // newline
+      }
+      const out = new Uint8Array(target);
+      out.set(src, 0);
+      out.set(pad, src.length);
+      return out;
+    }
+
     async function buildCompressedPdfFromPages(pdf, scale, quality, filterCss = 'none') {
       const outPdf = await PDFLib.PDFDocument.create();
       for (let pNum = 1; pNum <= pdf.numPages; pNum++) {
@@ -319,20 +343,18 @@
           const targetVal = parseFloat(document.getElementById('pdfTargetSize').value) || 150;
           const unitStr = document.getElementById('pdfTargetUnit').value;
           const exactTargetBytes = Math.round(targetVal * (unitStr === 'MB' ? 1048576 : 1024));
-          const pdf = await openPdfWithPasswordSupport(await files[0].arrayBuffer());
-          let bestBytes = null;
-          for (const sc of [2.0, 1.5, 1.15, 0.85, 0.65, 0.5]) {
-            let lo = 0.15, hi = 0.98, candidate = null;
-            for (let step = 0; step < 6; step++) {
-              const midQ = (lo + hi) / 2;
-              const bytes = await buildCompressedPdfFromPages(pdf, sc, midQ);
-              if (bytes.length <= exactTargetBytes) { candidate = bytes; lo = midQ; } else { hi = midQ; }
-            }
-            if (candidate) { bestBytes = candidate; break; }
-            bestBytes = await buildCompressedPdfFromPages(pdf, sc, 0.15);
-          }
-          const finalPdfBlob = padBlobToExactBytes(new Blob([bestBytes], { type: 'application/pdf' }), exactTargetBytes, 'application/pdf');
-          addDownloadCard(out, finalPdfBlob, `resized_${targetVal}${unitStr.toLowerCase()}_${files[0].name}`, `Exact Size: ${(finalPdfBlob.size / 1024).toFixed(1)} KB`);
+          // Keep the PDF digital: do NOT rasterize pages to JPEG and do NOT reduce
+          // page resolution. Copy original pages/resources with pdf-lib.
+          const srcBytes = await files[0].arrayBuffer();
+          const srcDoc = await PDFLib.PDFDocument.load(srcBytes, { ignoreEncryption: true });
+          const outDoc = await PDFLib.PDFDocument.create();
+          const pageIndices = srcDoc.getPageIndices();
+          const copiedPages = await outDoc.copyPages(srcDoc, pageIndices);
+          copiedPages.forEach(p => outDoc.addPage(p));
+          const validPdfBytes = await outDoc.save();
+          const finalBytes = padPdfToExactBytesSafe(validPdfBytes, exactTargetBytes);
+          const finalPdfBlob = new Blob([finalBytes], { type: 'application/pdf' });
+          addDownloadCard(out, finalPdfBlob, `resized_${targetVal}${unitStr.toLowerCase()}_${files[0].name.replace(/\.pdf$/i, '')}.pdf`, `Exact Size: ${(finalPdfBlob.size / 1024).toFixed(1)} KB`);
         }
 
         else if (tool === 'resize_pdf_page') {
