@@ -23,6 +23,7 @@ function padBlobToExactBytes(blob, targetBytes, outputType) {
   const target = Math.max(0, Math.floor(Number(targetBytes) || 0));
   if (!(blob instanceof Blob) || !target || blob.size >= target) return blob;
   const padding = new Uint8Array(target - blob.size);
+  padding.fill(32); // safe spaces, not NUL bytes (NUL can break strict PDF readers)
   return new Blob([blob, padding], { type: outputType || blob.type });
 }
 
