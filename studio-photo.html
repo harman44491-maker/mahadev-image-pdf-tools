@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto Studio Photo - DocX Studio</title>
+  <meta name="description" content="Turn any portrait into a clean white-background studio photo, right in your browser. Free, private and no upload needed." />
+  <meta property="og:title" content="Auto Studio Photo - White Background | DocX Studio" />
+  <meta property="og:description" content="Turn any portrait into a clean white-background studio photo, right in your browser. Free, private and no upload needed." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mahadev-image-pdf-tools.onrender.com/studio-photo.html" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://mahadev-image-pdf-tools.onrender.com/studio-photo.html" />
+<!-- Local-only studio photo build: AI Studio Pro engine removed. -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+Gurmukhi:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js" crossorigin="anonymous"></script>
+<style>
+.studio-upload{border:2px dashed #94a3b8;border-radius:12px;padding:24px;text-align:center;background:#f8fafc}
+.studio-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:20px}
+.studio-preview figure{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;text-align:center}
+.studio-preview img{display:block;max-width:100%;max-height:430px;object-fit:contain;margin:10px auto;border-radius:5px;background:#fff}
+.studio-note{font-size:.88rem;color:#475569;line-height:1.55;margin:10px 0 16px}
+.studio-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.studio-controls label{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+@media(max-width:600px){.panel{padding:14px}.studio-upload{padding:16px}}
+</style>  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8471778660572541"
+    crossorigin="anonymous"></script>
+</head><body>
+<header class="navbar"><div class="nav-inner">
+<div class="brand"><div class="brand-top"><span class="brand-badge">PRO</span><span>DOCX STUDIO</span></div><span class="brand-sub">All-in-One Image, Photo Retouch &amp; PDF Toolkit</span></div>
+<nav class="menu">
+<a href="index.html" class="menu-btn">Image Resizer</a><a href="passport.html" class="menu-btn">Passport Photo</a><a href="studio-photo.html" class="menu-btn active">Auto Studio Photo</a><a href="watermark.html" class="menu-btn">Watermark Remover</a><a href="pdf-tools.html" class="menu-btn">PDF Tools &amp; Security</a><a href="pdf-editor.html" class="menu-btn">PDF Editor (Text/Img)</a><a href="pdf-form.html" class="menu-btn">PDF Form Filler</a><a href="join-edit.html" class="menu-btn">Join, Edit &amp; Create</a><a href="ai-photo.html" class="menu-btn">AI Photo Studio</a>
+</nav></div></header>
+<main class="container"><section class="panel active">
+<h1>Auto Studio Photo – White Background &amp; HD</h1>
+<p class="studio-note">Upload a portrait to create a white-background studio photo. Processing runs locally in your browser; your photo is not sent to an AI editing server.</p>
+<div class="studio-upload"><strong>Select or drop your original photo</strong><p style="margin:8px 0;color:#64748b">JPG, PNG or WEBP</p><input type="file" id="studioFile" accept="image/jpeg,image/png,image/webp"></div>
+<div class="studio-controls">
+<label>Photo Frame: <select id="studioFrame"><option value="reference" selected>Reference Style (1232 × 1277)</option><option value="square">Square (1200 × 1200)</option><option value="portrait">Portrait (1050 × 1350)</option><option value="original">Keep Original Ratio</option></select></label>
+<label>Output Quality: <select id="studioScale"><option value="1">HD – 1×</option><option value="2" selected>High Resolution – 2×</option><option value="3">Extra Large – 3×</option></select></label>
+
+<label><input type="checkbox" id="studioWhiteBg" checked> White Background (Local)</label><label><input type="checkbox" id="studioHairTidy" checked> Hair Edge Tidy (Local)</label><label style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;"><input type="checkbox" id="edgeCleanerToggle" checked> Clean Side &amp; Crown Edges</label><label><input type="checkbox" id="studioEnhance" checked> Light &amp; Sharpness Enhancement</label>
+</div>
+<div class="controls-row"><button type="button" class="btn-green" id="studioCreate">Create HD Studio Photo</button></div>
+<div id="studioStatus" class="status-note hidden" role="status"></div><div class="studio-preview" id="studioPreview"></div>
+</section><section class="docx-related" style="max-width:1080px;margin:28px auto;padding:18px;background:rgba(15,118,110,.07);border:1px solid rgba(15,118,110,.25);border-radius:14px">
+  <h2 style="font-size:1.05rem;margin:0 0 12px;color:#0f766e">More free tools</h2>
+  <div style="display:flex;flex-wrap:wrap;gap:10px">
+<a href="passport.html" style="padding:9px 14px;border-radius:9px;background:#fff;border:1px solid #99f6e4;color:#0f766e;font-weight:700;text-decoration:none;font-size:.86rem">Passport Photo Maker →</a>
+<a href="ai-photo.html" style="padding:9px 14px;border-radius:9px;background:#fff;border:1px solid #99f6e4;color:#0f766e;font-weight:700;text-decoration:none;font-size:.86rem">AI Photo Studio →</a>
+<a href="join-edit.html" style="padding:9px 14px;border-radius:9px;background:#fff;border:1px solid #99f6e4;color:#0f766e;font-weight:700;text-decoration:none;font-size:.86rem">Join & Edit →</a>
+  </div>
+</section>
+
+
+</main>
+  <!-- AdSense responsive ad unit -->
+  <div class="adsense-slot" style="width:100%;max-width:100%;margin:20px auto;text-align:center;min-height:100px;">
+    <!-- auto -->
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-8471778660572541"
+         data-ad-slot="9062089373"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </div>
+
+<script src="js/shared.js?v=18"></script><script src="js/studio-photo.js"></script>
+<script src="js/auth-config.js?v=1"></script>
+<script type="module" src="js/auth.js?v=1"></script>
+
+<div style="max-width:1080px;margin:16px auto 30px;padding:14px 18px;background:#0f172a;border-radius:12px;color:#e2e8f0;font-size:.85rem;text-align:center">
+&nbsp;·&nbsp; <a href="blog/resize-image-exact-kb-mb.html" style="color:#6ee7b7;font-weight:700;text-decoration:none">SEO articles</a>
+</div>
+<footer class="docx-traffic-status" style="max-width:1080px;margin:0 auto 24px;padding:12px 18px;background:#0f172a;color:#e2e8f0;border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;text-align:center;font-size:.8rem"><span style="display:inline-flex;align-items:center;gap:7px"><i style="width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 0 4px rgba(52,211,153,.18)"></i><b>Live &amp; Indexed · Real visitor count</b></span><span>Google ✅</span><span>Bing / Yandex ✅</span><span>Sitemap active ✅</span><a href="https://mahadev-image-pdf-tools.onrender.com/" style="color:#6ee7b7;font-weight:700;text-decoration:none">Live site →</a></footer>
+<script src="js/traffic-counter.js"></script>
+</body></html>

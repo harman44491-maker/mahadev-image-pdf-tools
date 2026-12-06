@@ -7,7 +7,9 @@
     let pdfCropDrag = null;
     let syncingPdfCropMargins = false;
     function setPdfTarget(val, unit) {
-      document.getElementById('pdfToolSelect').value = 'resize_pdf_custom';
+      // Quick preset chips must stay on the ACTIVE tool (resize OR compress + keep text).
+      const sel = document.getElementById('pdfToolSelect');
+      if (!['resize_pdf_custom', 'pdf_compress_keep'].includes(sel.value)) sel.value = 'resize_pdf_custom';
       document.getElementById('pdfTargetSize').value = val;
       document.getElementById('pdfTargetUnit').value = unit;
       updatePdfControls();
@@ -305,7 +307,7 @@
         const np = outPdf.addPage([emb.width, emb.height]);
         np.drawImage(emb, { x: 0, y: 0, width: emb.width, height: emb.height });
       }
-      return await outPdf.save();
+      return await outPdf.save({ useObjectStreams: true });
     }
 
     async function htmlToPdfBlob(htmlString) {
@@ -325,7 +327,7 @@
         const p = pdfDoc.addPage([595.28, (sliceH / canvas.width) * 595.28]);
         p.drawImage(emb, { x: 0, y: 0, width: p.getWidth(), height: p.getHeight() });
       }
-      return new Blob([await pdfDoc.save()], { type: 'application/pdf' });
+      return new Blob([await pdfDoc.save({ useObjectStreams: true })], { type: 'application/pdf' });
     }
 
     document.getElementById('pdfRunBtn').onclick = async () => {
@@ -489,7 +491,7 @@
           const w = tool === 'sign_pdf' ? 130 : 180;
           const h = (embImg.height / embImg.width) * w;
           targetPage.drawImage(embImg, { x: targetPage.getWidth() - w - 40, y: 40, width: w, height: h });
-          addDownloadCard(out, new Blob([await pdfDoc.save()], { type: 'application/pdf' }), `signed_${files[0].name}`, 'Image / Signature added to PDF');
+          addDownloadCard(out, new Blob([await pdfDoc.save({ useObjectStreams: true })], { type: 'application/pdf' }), `signed_${files[0].name}`, 'Image / Signature added to PDF');
         }
 
         else if (tool === 'ocr_pdf') {
@@ -547,7 +549,7 @@
               p.drawImage(image, { x: cx - w / 2, y: cy - h / 2, width: w, height: h });
             });
           }
-          addDownloadCard(out, new Blob([await pdfDoc.save()], { type: 'application/pdf' }), `updated_${files[0].name}`, 'Updated PDF ready');
+          addDownloadCard(out, new Blob([await pdfDoc.save({ useObjectStreams: true })], { type: 'application/pdf' }), `updated_${files[0].name}`, 'Updated PDF ready');
         }
 
         else if (tool === 'contrast_pdf' || tool === 'bw_pdf') {
@@ -582,7 +584,7 @@
               p.drawRectangle({ x: left, y: bot, width: Math.max(20, w - left - right), height: Math.max(20, h - top - bot), color: PDFLib.rgb(0, 0, 0) });
             }
           }
-          addDownloadCard(out, new Blob([await pdfDoc.save()], { type: 'application/pdf' }), `${tool}_${files[0].name}`, 'PDF Updated');
+          addDownloadCard(out, new Blob([await pdfDoc.save({ useObjectStreams: true })], { type: 'application/pdf' }), `${tool}_${files[0].name}`, 'PDF Updated');
         }
 
         else if (tool === 'protect_pdf') {
@@ -606,7 +608,7 @@
             const src = await PDFLib.PDFDocument.load(await f.arrayBuffer());
             (await merged.copyPages(src, src.getPageIndices())).forEach(p => merged.addPage(p));
           }
-          addDownloadCard(out, new Blob([await merged.save()], { type: 'application/pdf' }), 'merged.pdf', 'Merged PDF');
+          addDownloadCard(out, new Blob([await merged.save({ useObjectStreams: true })], { type: 'application/pdf' }), 'merged.pdf', 'Merged PDF');
         }
 
         else if (tool === 'split_pdf') {
@@ -616,7 +618,7 @@
           const sub = await PDFLib.PDFDocument.create();
           const indices = []; for (let i = start; i <= end; i++) indices.push(i);
           (await sub.copyPages(src, indices)).forEach(p => sub.addPage(p));
-          addDownloadCard(out, new Blob([await sub.save()], { type: 'application/pdf' }), `pages_${start + 1}-${end + 1}.pdf`, 'Split PDF');
+          addDownloadCard(out, new Blob([await sub.save({ useObjectStreams: true })], { type: 'application/pdf' }), `pages_${start + 1}-${end + 1}.pdf`, 'Split PDF');
         }
       } catch (err) {
         alert('Error: ' + err.message);

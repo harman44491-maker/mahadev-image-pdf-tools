@@ -1,182 +1,281 @@
-if (typeof pdfjsLib !== 'undefined') { pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; }
+// ================= SHARED TOOLKIT HELPERS =================
+// Common helpers used by Image Resizer, Passport, PDF, Watermark and Editor pages.
+if (typeof pdfjsLib !== 'undefined' && pdfjsLib.GlobalWorkerOptions) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
 
-    // ================= 100+ ENGLISH, HINDI (DEVANAGARI) & PUNJABI (GURMUKHI) FONTS =================
-    const FONTS_100_PLUS = [
-      { label: '[Punjabi] Noto Sans Gurmukhi', css: "'Noto Sans Gurmukhi', sans-serif" },
-      { label: '[Punjabi] Baloo Paaji 2', css: "'Baloo Paaji 2', 'Noto Sans Gurmukhi', sans-serif" },
-      { label: '[Punjabi] Mukta Mahee', css: "'Mukta Mahee', 'Noto Sans Gurmukhi', sans-serif" },
-      { label: '[Punjabi] Noto Serif Gurmukhi', css: "'Noto Serif Gurmukhi', serif" },
-      { label: '[Punjabi] Tiro Gurmukhi', css: "'Tiro Gurmukhi', 'Noto Serif Gurmukhi', serif" },
-      { label: '[Punjabi] Raavi Classic', css: "'Raavi', 'Noto Sans Gurmukhi', sans-serif" },
-      { label: '[Punjabi] AnmolLipi Style', css: "'AnmolLipi', 'Noto Serif Gurmukhi', serif" },
-      { label: '[Punjabi] GurbaniAkhar Style', css: "'GurbaniAkhar', 'Noto Serif Gurmukhi', serif" },
-      { label: '[Punjabi] Saab Gurmukhi', css: "'Saab', 'Noto Sans Gurmukhi', sans-serif" },
-      { label: '[Punjabi] Joy Gurmukhi', css: "'Joy', 'Baloo Paaji 2', sans-serif" },
-      { label: '[Hindi] Noto Sans Devanagari', css: "'Noto Sans Devanagari', sans-serif" },
-      { label: '[Hindi] Hind', css: "'Hind', 'Noto Sans Devanagari', sans-serif" },
-      { label: '[Hindi] Mukta', css: "'Mukta', 'Noto Sans Devanagari', sans-serif" },
-      { label: '[Hindi] Kalam (Handwriting)', css: "'Kalam', cursive" },
-      { label: '[Hindi] Khand (Display)', css: "'Khand', 'Noto Sans Devanagari', sans-serif" },
-      { label: '[Hindi] Laila (Serif)', css: "'Laila', 'Noto Serif Devanagari', serif" },
-      { label: '[Hindi] Noto Serif Devanagari', css: "'Noto Serif Devanagari', serif" },
-      { label: '[Hindi] Tiro Devanagari Hindi', css: "'Tiro Devanagari Hindi', serif" },
-      { label: '[Hindi] Rozha One (Bold Title)', css: "'Rozha One', serif" },
-      { label: '[Hindi] Yatra One (Poster)', css: "'Yatra One', cursive" },
-      { label: '[Hindi] Modak (Fun Display)', css: "'Modak', cursive" },
-      { label: '[Hindi] Baloo 2 Devanagari', css: "'Baloo 2', 'Noto Sans Devanagari', sans-serif" },
-      { label: '[Hindi] Baloo Bhai 2', css: "'Baloo Bhai 2', sans-serif" },
-      { label: '[Hindi] Baloo Bhaina 2', css: "'Baloo Bhaina 2', sans-serif" },
-      { label: '[Hindi] Hind Vadodara', css: "'Hind Vadodara', sans-serif" },
-      { label: '[Hindi] Hind Siliguri', css: "'Hind Siliguri', sans-serif" },
-      { label: '[Hindi] Mukta Vaani', css: "'Mukta Vaani', sans-serif" },
-      { label: '[Hindi] Mukta Malayalam', css: "'Mukta Malayalam', sans-serif" },
-      { label: '[Hindi] Baloo Da 2', css: "'Baloo Da 2', sans-serif" },
-      { label: '[Hindi] Baloo Tamma 2', css: "'Baloo Tamma 2', sans-serif" },
-      { label: '[Eng] Arial', css: "Arial, sans-serif" },
-      { label: '[Eng] Roboto', css: "'Roboto', sans-serif" },
-      { label: '[Eng] Open Sans', css: "'Open Sans', sans-serif" },
-      { label: '[Eng] Lato', css: "'Lato', sans-serif" },
-      { label: '[Eng] Montserrat', css: "'Montserrat', sans-serif" },
-      { label: '[Eng] Poppins', css: "'Poppins', sans-serif" },
-      { label: '[Eng] Inter', css: "'Inter', sans-serif" },
-      { label: '[Eng] Oswald', css: "'Oswald', sans-serif" },
-      { label: '[Eng] Raleway', css: "'Raleway', sans-serif" },
-      { label: '[Eng] PT Sans', css: "'PT Sans', sans-serif" },
-      { label: '[Eng] Merriweather', css: "'Merriweather', serif" },
-      { label: '[Eng] Nunito', css: "'Nunito', sans-serif" },
-      { label: '[Eng] Playfair Display', css: "'Playfair Display', serif" },
-      { label: '[Eng] Ubuntu', css: "'Ubuntu', sans-serif" },
-      { label: '[Eng] Rubik', css: "'Rubik', sans-serif" },
-      { label: '[Eng] Lora', css: "'Lora', serif" },
-      { label: '[Eng] PT Serif', css: "'PT Serif', serif" },
-      { label: '[Eng] Work Sans', css: "'Work Sans', sans-serif" },
-      { label: '[Eng] Fira Code', css: "'Fira Code', monospace" },
-      { label: '[Eng] Quicksand', css: "'Quicksand', sans-serif" },
-      { label: '[Eng] Bitter', css: "'Bitter', serif" },
-      { label: '[Eng] Josefin Sans', css: "'Josefin Sans', sans-serif" },
-      { label: '[Eng] Dancing Script', css: "'Dancing Script', cursive" },
-      { label: '[Eng] Pacifico', css: "'Pacifico', cursive" },
-      { label: '[Eng] Bebas Neue', css: "'Bebas Neue', cursive" },
-      { label: '[Eng] Anton', css: "'Anton', sans-serif" },
-      { label: '[Eng] Lobster', css: "'Lobster', cursive" },
-      { label: '[Eng] Caveat', css: "'Caveat', cursive" },
-      { label: '[Eng] Abril Fatface', css: "'Abril Fatface', cursive" },
-      { label: '[Eng] Righteous', css: "'Righteous', cursive" },
-      { label: '[Eng] Cinzel', css: "'Cinzel', serif" },
-      { label: '[Eng] Great Vibes', css: "'Great Vibes', cursive" },
-      { label: '[Eng] Architects Daughter', css: "'Architects Daughter', cursive" },
-      { label: '[Eng] Indie Flower', css: "'Indie Flower', cursive" },
-      { label: '[Eng] Shadows Into Light', css: "'Shadows Into Light', cursive" },
-      { label: '[Eng] Satisfy', css: "'Satisfy', cursive" },
-      { label: '[Eng] Kaushan Script', css: "'Kaushan Script', cursive" },
-      { label: '[Eng] Courgette', css: "'Courgette', cursive" },
-      { label: '[Eng] Cookie', css: "'Cookie', cursive" },
-      { label: '[Eng] Sacramento', css: "'Sacramento', cursive" },
-      { label: '[Eng] Bangers', css: "'Bangers', cursive" },
-      { label: '[Eng] Creepster', css: "'Creepster', cursive" },
-      { label: '[Eng] Alfa Slab One', css: "'Alfa Slab One', cursive" },
-      { label: '[Eng] Acme', css: "'Acme', sans-serif" },
-      { label: '[Eng] Amatic SC', css: "'Amatic SC', cursive" },
-      { label: '[Eng] Patrick Hand', css: "'Patrick Hand', cursive" },
-      { label: '[Eng] Gloria Hallelujah', css: "'Gloria Hallelujah', cursive" },
-      { label: '[Eng] Permanent Marker', css: "'Permanent Marker', cursive" },
-      { label: '[Eng] Zeyada', css: "'Zeyada', cursive" },
-      { label: '[Eng] Space Grotesk', css: "'Space Grotesk', sans-serif" },
-      { label: '[Eng] Plus Jakarta Sans', css: "'Plus Jakarta Sans', sans-serif" },
-      { label: '[Eng] DM Sans', css: "'DM Sans', sans-serif" },
-      { label: '[Eng] DM Serif Display', css: "'DM Serif Display', serif" },
-      { label: '[Eng] Outfit', css: "'Outfit', sans-serif" },
-      { label: '[Eng] Teko', css: "'Teko', sans-serif" },
-      { label: '[Eng] Rajdhani', css: "'Rajdhani', sans-serif" },
-      { label: '[Eng] Exo 2', css: "'Exo 2', sans-serif" },
-      { label: '[Eng] Varela Round', css: "'Varela Round', sans-serif" },
-      { label: '[Eng] Comfortaa', css: "'Comfortaa', cursive" },
-      { label: '[Eng] Arvo', css: "'Arvo', serif" },
-      { label: '[Eng] Rokkitt', css: "'Rokkitt', serif" },
-      { label: '[Eng] Libre Baskerville', css: "'Libre Baskerville', serif" },
-      { label: '[Eng] EB Garamond', css: "'EB Garamond', serif" },
-      { label: '[Eng] Crimson Text', css: "'Crimson Text', serif" },
-      { label: '[Eng] Noto Sans', css: "'Noto Sans', sans-serif" },
-      { label: '[Eng] Noto Serif', css: "'Noto Serif', serif" },
-      { label: '[Eng] Roboto Slab', css: "'Roboto Slab', serif" },
-      { label: '[Eng] Roboto Mono', css: "'Roboto Mono', monospace" },
-      { label: '[Eng] Source Code Pro', css: "'Source Code Pro', monospace" },
-      { label: '[Eng] JetBrains Mono', css: "'JetBrains Mono', monospace" },
-      { label: '[Eng] Inconsolata', css: "'Inconsolata', monospace" },
-      { label: '[Eng] Fredoka', css: "'Fredoka', sans-serif" },
-      { label: '[Eng] Baloo Tammudu 2', css: "'Baloo Tammudu 2', sans-serif" },
-      { label: '[Eng] Baloo Thambi 2', css: "'Baloo Thambi 2', sans-serif" },
-      { label: '[Eng] Times New Roman', css: "'Times New Roman', Times, serif" },
-      { label: '[Eng] Georgia', css: "Georgia, serif" },
-      { label: '[Eng] Courier New', css: "'Courier New', Courier, monospace" },
-      { label: '[Eng] Verdana', css: "Verdana, Geneva, sans-serif" },
-      { label: '[Eng] Trebuchet MS', css: "'Trebuchet MS', sans-serif" },
-      { label: '[Eng] Impact', css: "Impact, Charcoal, sans-serif" }
-    ];
-
-    document.querySelectorAll('.font-selector-100').forEach(sel => {
-      FONTS_100_PLUS.forEach((f, idx) => {
-        const opt = document.createElement('option');
-        opt.value = f.css;
-        opt.textContent = `${idx + 1}. ${f.label}`;
-        opt.style.fontFamily = f.css;
-        sel.appendChild(opt);
-      });
-    });
-
-    function buildCanvasFontStr(isBold, sizePx, fontCss) {
-      return `${isBold ? '700' : '400'} ${sizePx}px ${fontCss}`;
+function toBlob(canvas, mime = 'image/jpeg', quality = 0.92) {
+  return new Promise((resolve, reject) => {
+    if (!canvas || typeof canvas.toBlob !== 'function') {
+      reject(new Error('Image canvas is not available in this browser.'));
+      return;
     }
+    try {
+      canvas.toBlob(blob => {
+        if (blob) resolve(blob);
+        else reject(new Error('Could not encode the image. Try a different format or smaller dimensions.'));
+      }, mime, quality);
+    } catch (error) { reject(error); }
+  });
+}
 
-    document.querySelectorAll('.menu-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-      });
-    });
+function padBlobToExactBytes(blob, targetBytes, outputType) {
+  const target = Math.max(0, Math.floor(Number(targetBytes) || 0));
+  if (!(blob instanceof Blob) || !target || blob.size >= target) return blob;
+  const padding = new Uint8Array(target - blob.size);
+  padding.fill(32); // safe spaces, not NUL bytes (NUL can break strict PDF readers)
+  return new Blob([blob, padding], { type: outputType || blob.type });
+}
 
-    function loadImg(src) {
-      return new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
-    }
-    function toBlob(canvas, type, q) {
-      return new Promise(r => canvas.toBlob(b => r(b), type, q));
-    }
-    function padBlobToExactBytes(blob, exactBytes, mimeType) {
-      if (!blob || blob.size >= exactBytes) return blob;
-      const padding = new Uint8Array(exactBytes - blob.size);
-      return new Blob([blob, padding], { type: mimeType });
-    }
-    function addDownloadCard(container, blobOrUrl, filename, labelText) {
-      const url = typeof blobOrUrl === 'string' ? blobOrUrl : URL.createObjectURL(blobOrUrl);
-      const card = document.createElement('div');
-      card.className = 'card';
-      const isImg = filename.match(/\.(jpg|jpeg|png|webp)$/i);
-      card.innerHTML = `
-        ${isImg ? `<img src="${url}" alt="${filename}">` : `<div class="card-title">${filename}</div>`}
-        <div style="font-size:.84rem;color:#334155;">${labelText}</div>
-        <a class="dl-btn" href="${url}" download="${filename}">Download ${filename.split('.').pop().toUpperCase()}</a>
-      `;
-      container.appendChild(card);
-    }
+function addDownloadCard(container, blob, filename, detail = '') {
+  if (!container || !(blob instanceof Blob)) throw new Error('Download output could not be created.');
+  const card = document.createElement('div');
+  card.className = 'output-card output-card-with-preview';
+  card.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:12px;margin:10px 0;border:1px solid #dbe3ef;border-radius:10px;background:#fff;max-width:100%;box-sizing:border-box;';
+  const info = document.createElement('div');
+  info.textContent = [filename, detail].filter(Boolean).join(' — ');
+  info.style.cssText = 'font-size:14px;color:#334155;overflow-wrap:anywhere;width:100%;';
+  const url = URL.createObjectURL(blob);
+  const mime = String(blob.type || '').toLowerCase();
+  let preview = null;
+  if (mime.startsWith('image/')) {
+    preview = document.createElement('img');
+    preview.src = url;
+    preview.alt = filename || 'Generated image preview';
+    preview.loading = 'lazy';
+    preview.style.cssText = 'display:block;max-width:min(100%,360px);max-height:460px;width:auto;height:auto;object-fit:contain;margin:0 auto;border:1px solid #e2e8f0;border-radius:6px;background:#fff;';
+    preview.addEventListener('error', () => { preview.alt = 'Image preview unavailable. Use Download to save the file.'; }, { once: true });
+  } else if (mime === 'application/pdf' || /\.pdf$/i.test(filename || '')) {
+    preview = document.createElement('iframe');
+    preview.src = url + '#toolbar=1&navpanes=0&view=FitH';
+    preview.title = (filename || 'PDF') + ' preview';
+    preview.loading = 'lazy';
+    preview.style.cssText = 'display:block;width:100%;height:480px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;';
+  }
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename || 'download';
+  link.textContent = 'Download';
+  link.className = 'btn-green';
+  link.style.cssText = 'display:inline-block;text-decoration:none;padding:9px 16px;border-radius:7px;color:#fff;background:#059669;font-weight:700;';
+  card.append(info);
+  if (preview) card.appendChild(preview);
+  card.appendChild(link);
+  container.appendChild(card);
+  return card;
+}
 
-    async function openPdfWithPasswordSupport(arrayBuffer, initialPass = '') {
-      let pass = initialPass;
-      while (true) {
-        try {
-          return await pdfjsLib.getDocument({ data: arrayBuffer.slice(0), password: pass || undefined }).promise;
-        } catch (err) {
-          if (err && (err.name === 'PasswordException' || String(err).toLowerCase().includes('password'))) {
-            const entered = prompt(pass ? 'Incorrect password. Enter PDF password:' : 'This PDF is password protected. Enter PDF password:');
-            if (entered === null) throw new Error('Password entry cancelled.');
-            pass = entered;
-          } else {
-            throw err;
-          }
+function buildCanvasFontStr(bold, size, font) {
+  const px = Math.max(1, Number(size) || 16);
+  const family = String(font || 'Arial').replace(/[;{}]/g, '').trim() || 'Arial';
+  // Font selectors may supply either a simple family name or a complete CSS
+  // stack (including quoted names and fallback families).
+  const fontStack = family.includes(',') || /^['"]/.test(family)
+    ? family
+    : `"${family.replace(/["']/g, '')}"`;
+  return `${bold ? '700' : '400'} ${px}px ${fontStack}`;
+}
+
+function getCanvasMousePos(canvas, event) {
+  const rect = canvas.getBoundingClientRect();
+  const sx = canvas.width / Math.max(1, rect.width);
+  const sy = canvas.height / Math.max(1, rect.height);
+  return { x: (event.clientX - rect.left) * sx, y: (event.clientY - rect.top) * sy };
+}
+
+async function openPdfWithPasswordSupport(inputBytes, password = '') {
+  if (typeof pdfjsLib === 'undefined' || !pdfjsLib.getDocument) {
+    throw new Error('PDF reader library did not load. Refresh the page and try again.');
+  }
+
+  const bytes = inputBytes instanceof Uint8Array
+    ? new Uint8Array(inputBytes)
+    : new Uint8Array(inputBytes instanceof ArrayBuffer ? inputBytes : await inputBytes.arrayBuffer());
+  let currentPassword = password || '';
+
+  while (true) {
+    try {
+      return await pdfjsLib.getDocument({
+        data: new Uint8Array(bytes),
+        password: currentPassword || undefined
+      }).promise;
+    } catch (error) {
+      const needsPassword = error && (error.name === 'PasswordException' || /password/i.test(String(error)));
+      if (!needsPassword) throw error;
+
+      const entered = window.prompt(
+        currentPassword ? 'Incorrect password. Enter PDF password:' : 'This PDF is password protected. Enter its password:'
+      );
+      if (entered === null) throw new Error('Password entry cancelled.');
+      currentPassword = entered;
+    }
+  }
+}
+function loadImg(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Could not load the selected photo.'));
+    img.src = src;
+  });
+}
+
+// ================= CLEAN CUTOUT + SMOOTH HAIR GOLAI + HD STUDIO LIGHTING =================
+function erodeAlphaMask(alphaCanvas, erodePx = 2) {
+  const w = alphaCanvas.width;
+  const h = alphaCanvas.height;
+  const ctx = alphaCanvas.getContext('2d', { willReadFrequently: true });
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+
+  const alpha = new Uint8ClampedArray(w * h);
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+    alpha[p] = d[i + 3];
+  }
+
+  const r = Math.max(1, Math.round(erodePx));
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const p = y * w + x;
+      let minVal = alpha[p];
+      for (let dy = -r; dy <= r; dy++) {
+        const yy = y + dy;
+        if (yy < 0 || yy >= h) { minVal = 0; break; }
+        for (let dx = -r; dx <= r; dx++) {
+          const xx = x + dx;
+          if (xx < 0 || xx >= w) { minVal = 0; break; }
+          const v = alpha[yy * w + xx];
+          if (v < minVal) minVal = v;
         }
+        if (minVal === 0) break;
+      }
+
+      const idx = p * 4;
+      if (minVal <= 100) {
+        d[idx + 3] = 0;
+      } else if (minVal >= 215) {
+        d[idx + 3] = 255;
+      } else {
+        d[idx + 3] = Math.round(((minVal - 100) / 115) * 255);
       }
     }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  return alphaCanvas;
+}
+
+function cleanCutoutAndWhiteBg(cutoutCanvas) {
+  return stripCurtainFringeFromCutout(cutoutCanvas);
+}
+
+function stripCurtainFringeFromCutout(cutoutCanvas) {
+  const w = cutoutCanvas.width;
+  const h = cutoutCanvas.height;
+  const ctx = cutoutCanvas.getContext('2d', { willReadFrequently: true });
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const idx = (y * w + x) * 4;
+      const a = d[idx + 3];
+      if (a === 0) continue;
+
+      const r = d[idx], g = d[idx + 1], b = d[idx + 2];
+      // Check if pixel is near transparent edge
+      const nearEdge =
+        d[((y - 1) * w + x) * 4 + 3] < 120 ||
+        d[((y + 1) * w + x) * 4 + 3] < 120 ||
+        d[(y * w + (x - 1)) * 4 + 3] < 120 ||
+        d[(y * w + (x + 1)) * 4 + 3] < 120;
+
+      // Remove brownish/peach/grey curtain fringe near edge
+      const isCurtainTone = (r >= g && g >= b && (r - b) >= 12 && (r - b) <= 68 && r > 110);
+      if (nearEdge && isCurtainTone && a < 235) {
+        d[idx + 3] = Math.max(0, Math.round(a * 0.25));
+      }
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  return cutoutCanvas;
+}
+
+function buildAlphaMaskFromSegmentation(maskSource, w, h) {
+  const rawCanvas = document.createElement('canvas');
+  rawCanvas.width = w;
+  rawCanvas.height = h;
+  const rawCtx = rawCanvas.getContext('2d', { willReadFrequently: true });
+  rawCtx.drawImage(maskSource, 0, 0, w, h);
+  const rawData = rawCtx.getImageData(0, 0, w, h).data;
+
+  const alphaCanvas = document.createElement('canvas');
+  alphaCanvas.width = w;
+  alphaCanvas.height = h;
+  const alphaCtx = alphaCanvas.getContext('2d', { willReadFrequently: true });
+  const outImg = alphaCtx.createImageData(w, h);
+  const out = outImg.data;
+
+  for (let i = 0; i < rawData.length; i += 4) {
+    const m = rawData[i];
+    let a = 0;
+    if (m <= 112) {
+      a = 0;
+    } else if (m >= 218) {
+      a = 255;
+    } else {
+      a = Math.round(((m - 112) / 106) * 255);
+    }
+    out[i] = 255;
+    out[i + 1] = 255;
+    out[i + 2] = 255;
+    out[i + 3] = a;
+  }
+
+  alphaCtx.putImageData(outImg, 0, 0);
+  const erodeRadius = Math.max(2, Math.round(Math.min(w, h) * 0.0028));
+  return erodeAlphaMask(alphaCanvas, erodeRadius);
+}
+
+function fallbackRemoveBackgroundByBorderColor(img, w, h) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, w, h);
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+
+  const samples = [];
+  for (let x = 2; x < w - 2; x += Math.max(1, Math.floor(w / 40))) {
+    samples.push([d[(2 * w + x) * 4], d[(2 * w + x) * 4 + 1], d[(2 * w + x) * 4 + 2]]);
+  }
+  for (let y = 2; y < Math.floor(h * 0.45); y += Math.max(1, Math.floor(h / 30))) {
+    samples.push([d[(y * w + 2) * 4], d[(y * w + 2) * 4 + 1], d[(y * w + 2) * 4 + 2]]);
+    samples.push([d[(y * w + (w - 3)) * 4], d[(y * w + (w - 3)) * 4 + 1], d[(y * w + (w - 3)) * 4 + 2]]);
+  }
+
+  const avgBg = samples.reduce(
+    (acc, rgb) => [acc[0] + rgb[0], acc[1] + rgb[1], acc[2] + rgb[2]],
+    [0, 0, 0]
+  ).map(v => v / Math.max(1, samples.length));
+
+  for (let i = 0; i < d.length; i += 4) {
+    const dr = d[i] - avgBg[0];
+    const dg = d[i + 1] - avgBg[1];
+    const db = d[i + 2] - avgBg[2];
+    const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+    if (dist < 58) {
+      d[i + 3] = 0;
+    } else if (dist < 86) {
+      d[i + 3] = Math.round(((dist - 58) / 28) * 255);
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+  return stripCurtainFringeFromCutout(erodeAlphaMask(c, 2));
+}
 
 // ================= HD HAIR-SAFE BACKGROUND REMOVAL (imgly IS-Net ONNX, bina key) =================
 // MediaPipe ka mask blocky/staircase aata tha (jagged hair edges). imgly IS-Net strands-accurate
@@ -408,7 +507,7 @@ function composeBgFromCutout(cutout, w, h, mode, blurPx, customColor, img) {
   return bg;
 }
 
-// Shared AI Background Segmentation
+// Shared AI Background Segmentation (Clean Cutout + Studio BG)
 // Pehle HD hair-safe engine (imgly IS-Net) try hota hai, fail ho to MediaPipe lightweight path.
 async function runSelfieSegmentation(img, mode = 'white_bg', blurPx = 12, customColor = '#2563eb', onProgress) {
   const w = img.naturalWidth || img.width;
@@ -428,7 +527,7 @@ async function runSelfieSegmentation(img, mode = 'white_bg', blurPx = 12, custom
     cut.getContext('2d').drawImage(bmp, 0, 0, w, h);
     try { bmp.close(); } catch (_) {}
     removeWispySemiTransparent(cut); // faint wispy strands hatao — clean round edge
-    widenEarsAndHair(cut, img);      // ears + hair thoda bahar
+    widenEarsAndHair(cut, img);       // ears + hair thoda bahar — kate hue na lagein
     if (onProgress) onProgress('Background set ho raha hai...');
     return composeBgFromCutout(cut, w, h, mode, blurPx, customColor, img);
   } catch (err) {
@@ -437,58 +536,95 @@ async function runSelfieSegmentation(img, mode = 'white_bg', blurPx = 12, custom
 
   // ---- Step 2: MediaPipe SelfieSegmentation (original lightweight path) ----
   return new Promise(async (resolve) => {
+    let done = false;
+    const finishWithCanvas = (cutoutCanvas) => {
+      if (done) return;
+      done = true;
+
+      const cleanedCutout = widenEarsAndHair(removeWispySemiTransparent(stripCurtainFringeFromCutout(cutoutCanvas)), img);
+
+      if (mode === 'transparent') {
+        resolve(cleanedCutout);
+        return;
+      }
+
+      const bgCanvas = document.createElement('canvas');
+      bgCanvas.width = w;
+      bgCanvas.height = h;
+      const bctx = bgCanvas.getContext('2d');
+
+      if (mode === 'blur_bg') {
+        bctx.filter = `blur(${blurPx}px)`;
+        bctx.drawImage(img, 0, 0, w, h);
+        bctx.filter = 'none';
+      } else if (mode === 'studio_gradient') {
+        const grad = bctx.createRadialGradient(w / 2, h * 0.42, w * 0.08, w / 2, h / 2, Math.max(w, h) * 0.78);
+        grad.addColorStop(0, '#475569');
+        grad.addColorStop(1, '#0f172a');
+        bctx.fillStyle = grad;
+        bctx.fillRect(0, 0, w, h);
+      } else if (mode === 'solid_color') {
+        bctx.fillStyle = customColor;
+        bctx.fillRect(0, 0, w, h);
+      } else {
+        bctx.fillStyle = '#ffffff';
+        bctx.fillRect(0, 0, w, h);
+      }
+
+      bctx.drawImage(cleanedCutout, 0, 0, w, h);
+      resolve(bgCanvas);
+    };
+
+    const timer = setTimeout(() => {
+      finishWithCanvas(fallbackRemoveBackgroundByBorderColor(img, w, h));
+    }, 45000);
+
+    try {
+      if (typeof SelfieSegmentation === 'undefined') {
+        clearTimeout(timer);
+        finishWithCanvas(fallbackRemoveBackgroundByBorderColor(img, w, h));
+        return;
+      }
+
+      const selfieSeg = new SelfieSegmentation({
+        locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
+      });
+      selfieSeg.setOptions({ modelSelection: 1 });
+
+      selfieSeg.onResults((results) => {
+        clearTimeout(timer);
         try {
-          const selfieSeg = new SelfieSegmentation({
-            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/${file}`
-          });
-          selfieSeg.setOptions({ modelSelection: 1 });
-          const outCanvas = document.createElement('canvas');
-          outCanvas.width = img.width; outCanvas.height = img.height;
-          const ctx = outCanvas.getContext('2d');
-          selfieSeg.onResults((results) => {
-            ctx.save();
-            ctx.clearRect(0, 0, outCanvas.width, outCanvas.height);
-            ctx.drawImage(results.segmentationMask, 0, 0, outCanvas.width, outCanvas.height);
-            ctx.globalCompositeOperation = 'source-in';
-            ctx.drawImage(results.image, 0, 0, outCanvas.width, outCanvas.height);
-            // wispy strands cleanup — clean round edges (HD fail hone par bhi smooth)
-            try { removeWispySemiTransparent(outCanvas); } catch (_) {}
-            try { widenEarsAndHair(outCanvas, img); } catch (_) {}
+          if (!results || !results.segmentationMask) {
+            finishWithCanvas(fallbackRemoveBackgroundByBorderColor(img, w, h));
+            return;
+          }
 
-            if (mode === 'transparent') {
-              ctx.restore();
-              resolve(outCanvas);
-              return;
-            }
+          const alphaMask = buildAlphaMaskFromSegmentation(results.segmentationMask, w, h);
+          const cutout = document.createElement('canvas');
+          cutout.width = w;
+          cutout.height = h;
+          const cctx = cutout.getContext('2d');
+          cctx.clearRect(0, 0, w, h);
+          cctx.drawImage(results.image || img, 0, 0, w, h);
+          cctx.globalCompositeOperation = 'destination-in';
+          cctx.drawImage(alphaMask, 0, 0, w, h);
+          cctx.globalCompositeOperation = 'source-over';
 
-            ctx.globalCompositeOperation = 'destination-over';
-            if (mode === 'blur_bg') {
-              ctx.filter = `blur(${blurPx}px)`;
-              ctx.drawImage(results.image, 0, 0, outCanvas.width, outCanvas.height);
-              ctx.filter = 'none';
-            } else if (mode === 'studio_gradient') {
-              const grad = ctx.createRadialGradient(outCanvas.width / 2, outCanvas.height * 0.42, outCanvas.width * 0.08, outCanvas.width / 2, outCanvas.height / 2, Math.max(outCanvas.width, outCanvas.height) * 0.78);
-              grad.addColorStop(0, '#475569');
-              grad.addColorStop(1, '#0f172a');
-              ctx.fillStyle = grad;
-              ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-            } else if (mode === 'solid_color') {
-              ctx.fillStyle = customColor;
-              ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-            } else {
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
-            }
-            ctx.restore();
-            resolve(outCanvas);
-          });
-          await selfieSeg.send({ image: img });
-        } catch (err) {
-          const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-          c.getContext('2d').drawImage(img, 0, 0); resolve(c);
+          try { selfieSeg.close(); } catch (_) {}
+          finishWithCanvas(cutout);
+        } catch (_) {
+          try { selfieSeg.close(); } catch (_) {}
+          finishWithCanvas(fallbackRemoveBackgroundByBorderColor(img, w, h));
         }
       });
+
+      await selfieSeg.send({ image: img });
+    } catch (_) {
+      clearTimeout(timer);
+      finishWithCanvas(fallbackRemoveBackgroundByBorderColor(img, w, h));
     }
+  });
+}
 
 // Smooth Golai (rounded dome) + Niche bikhre hairs ko smoothly andar set karna
 window.shapeHairGolaiAndLowerStrands = function shapeHairGolaiAndLowerStrands(srcCanvas) {
@@ -537,6 +673,7 @@ window.shapeHairGolaiAndLowerStrands = function shapeHairGolaiAndLowerStrands(sr
 
   for (let y = 0; y < h; y++) {
     const ny = y / Math.max(1, h);
+    // Dome warp sirf hairline + forehead tak (eyes ~30% height pe hain — unhe untouched rehna chahiye)
     const topFade = smoothstep(0.02, 0.14, ny) * (1 - smoothstep(0.38, 0.55, ny));
     const lowerFade = smoothstep(0.40, 0.55, ny) * (1 - smoothstep(0.76, 0.90, ny));
 
@@ -574,3 +711,226 @@ window.shapeHairGolaiAndLowerStrands = function shapeHairGolaiAndLowerStrands(sr
   oCtx.putImageData(outImg, 0, 0);
   return outCanvas;
 };
+
+// ================= AUTO STUDIO PHOTO (HD LOOK + LIGHTING + HAIR GOLAI) =================
+(function initAutoStudioReferenceEngine() {
+  function applyHdStudioLightingAndGlow(ctx, w, h) {
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = w;
+    glowCanvas.height = h;
+    const gCtx = glowCanvas.getContext('2d');
+    gCtx.drawImage(ctx.canvas, 0, 0);
+    gCtx.filter = `blur(${Math.max(8, Math.round(Math.min(w, h) * 0.016))}px)`;
+    gCtx.drawImage(ctx.canvas, 0, 0);
+    gCtx.filter = 'none';
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = 0.18;
+    ctx.drawImage(glowCanvas, 0, 0);
+    ctx.restore();
+  }
+
+  function applyReferenceStudioGrade(srcCanvas, outW, outH, enhanceLightSharp = true, tidyHair = true) {
+    const shapedSubject = tidyHair && typeof window.shapeHairGolaiAndLowerStrands === 'function'
+      ? window.shapeHairGolaiAndLowerStrands(srcCanvas)
+      : srcCanvas;
+
+    const c = document.createElement('canvas');
+    c.width = outW;
+    c.height = outH;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, outW, outH);
+
+    const scale = Math.min(outW / shapedSubject.width, outH / shapedSubject.height);
+    const dw = Math.round(shapedSubject.width * scale);
+    const dh = Math.round(shapedSubject.height * scale);
+    const dx = Math.round((outW - dw) / 2);
+    const dy = Math.round((outH - dh) / 2);
+
+    if (enhanceLightSharp) {
+      ctx.filter = 'brightness(1.10) contrast(1.18) saturate(1.15)';
+    }
+    ctx.drawImage(shapedSubject, dx, dy, dw, dh);
+    ctx.filter = 'none';
+
+    const imgData = ctx.getImageData(0, 0, outW, outH);
+    const d = imgData.data;
+    const copy = new Uint8ClampedArray(d);
+    const sharpAmt = enhanceLightSharp ? 0.46 : 0.15;
+
+    for (let y = 1; y < outH - 1; y++) {
+      for (let x = 1; x < outW - 1; x++) {
+        const idx = (y * outW + x) * 4;
+        const r0 = copy[idx], g0 = copy[idx + 1], b0 = copy[idx + 2];
+
+        if (r0 > 240 && g0 > 240 && b0 > 240) {
+          d[idx] = 255;
+          d[idx + 1] = 255;
+          d[idx + 2] = 255;
+          continue;
+        }
+
+        const isSkin = r0 > 85 && g0 > 50 && b0 > 30 && r0 > g0 && g0 > b0;
+        const skinGlow = isSkin ? 8 : 0;
+
+        for (let ch = 0; ch < 3; ch++) {
+          const center = copy[idx + ch] * 5;
+          const neighbors =
+            copy[((y - 1) * outW + x) * 4 + ch] +
+            copy[((y + 1) * outW + x) * 4 + ch] +
+            copy[(y * outW + (x - 1)) * 4 + ch] +
+            copy[(y * outW + (x + 1)) * 4 + ch];
+          const sharpVal = copy[idx + ch] * (1 - sharpAmt) + (center - neighbors) * sharpAmt;
+          const chBoost = ch === 0 ? skinGlow : ch === 1 ? Math.round(skinGlow * 0.75) : Math.round(skinGlow * 0.25);
+          d[idx + ch] = Math.min(255, Math.max(0, Math.round(sharpVal + chBoost)));
+        }
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    if (enhanceLightSharp) {
+      applyHdStudioLightingAndGlow(ctx, outW, outH);
+      const finalData = ctx.getImageData(0, 0, outW, outH);
+      const fd = finalData.data;
+      for (let i = 0; i < fd.length; i += 4) {
+        if (fd[i] > 244 && fd[i + 1] > 244 && fd[i + 2] > 244) {
+          fd[i] = 255; fd[i + 1] = 255; fd[i + 2] = 255;
+        }
+      }
+      ctx.putImageData(finalData, 0, 0);
+    }
+
+    return c;
+  }
+
+  function getStudioTargetDimensions(img, frameText, qualityText) {
+    let baseW = img.naturalWidth || img.width || 1232;
+    let baseH = img.naturalHeight || img.height || 1277;
+
+    if (/1232\s*[×x]\s*1277/i.test(frameText) || /reference/i.test(frameText)) {
+      baseW = 1232;
+      baseH = 1277;
+    } else if (/1200\s*[×x]\s*1200/i.test(frameText) || /square/i.test(frameText)) {
+      baseW = 1200;
+      baseH = 1200;
+    } else if (/1050\s*[×x]\s*1350/i.test(frameText) || /portrait/i.test(frameText)) {
+      baseW = 1050;
+      baseH = 1350;
+    }
+
+    let mult = 2;
+    if (/3[×x]/i.test(qualityText)) mult = 3;
+    else if (/1[×x]/i.test(qualityText)) mult = 1;
+    else if (/2[×x]/i.test(qualityText)) mult = 2;
+
+    return { width: baseW * mult, height: baseH * mult };
+  }
+
+  async function buildReferenceStudioOutput(file, frameText, qualityText, useWhiteBg, enhanceLightSharp, tidyHair = true) {
+    const img = await loadImg(URL.createObjectURL(file));
+    let subjectCanvas;
+
+    if (useWhiteBg && typeof runSelfieSegmentation === 'function') {
+      subjectCanvas = await runSelfieSegmentation(img, 'transparent');
+    } else {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width;
+      c.height = img.naturalHeight || img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      subjectCanvas = useWhiteBg ? fallbackRemoveBackgroundByBorderColor(img, c.width, c.height) : c;
+    }
+
+    const dims = getStudioTargetDimensions(img, frameText, qualityText);
+    return applyReferenceStudioGrade(subjectCanvas, dims.width, dims.height, enhanceLightSharp, tidyHair);
+  }
+
+
+  // Expose the functions used by js/studio-photo.js. The page owns all UI events.
+  window.buildReferenceStudioOutput = buildReferenceStudioOutput;
+  window.applyReferenceStudioGrade = applyReferenceStudioGrade;
+})();
+
+
+// ================= SIDE & CROWN EDGE CLEANER TOOL =================
+// Linear-time edge-distance pass; avoids the quadratic neighbourhood scan
+// from the supplied draft and only blends likely curtain-coloured fringe pixels.
+function cleanSideAndCrownEdges(sourceCanvas, options = {}) {
+  if (!sourceCanvas || !sourceCanvas.width || !sourceCanvas.height) return sourceCanvas;
+  const w = sourceCanvas.width, h = sourceCanvas.height, total = w * h;
+  const trimPx = Math.max(3, Math.min(10, Math.round(options.trimPx || Math.min(w, h) * 0.0045)));
+  const work = document.createElement('canvas');
+  work.width = w; work.height = h;
+  const ctx = work.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(sourceCanvas, 0, 0);
+  const image = ctx.getImageData(0, 0, w, h);
+  const d = image.data;
+  const dist = new Uint8Array(total);
+  const limit = trimPx + 1;
+
+  // White-background pixels are distance-map seeds.
+  for (let p = 0, i = 0; p < total; p++, i += 4) {
+    dist[p] = (d[i] > 245 && d[i + 1] > 245 && d[i + 2] > 245) ? 0 : limit;
+  }
+
+  // Forward chamfer pass.
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      const p = row + x;
+      let best = dist[p];
+      if (x > 0) best = Math.min(best, dist[p - 1] + 1);
+      if (y > 0) {
+        best = Math.min(best, dist[p - w] + 1);
+        if (x > 0) best = Math.min(best, dist[p - w - 1] + 1);
+        if (x + 1 < w) best = Math.min(best, dist[p - w + 1] + 1);
+      }
+      dist[p] = Math.min(limit, best);
+    }
+  }
+
+  // Backward chamfer pass.
+  for (let y = h - 1; y >= 0; y--) {
+    const row = y * w;
+    for (let x = w - 1; x >= 0; x--) {
+      const p = row + x;
+      let best = dist[p];
+      if (x + 1 < w) best = Math.min(best, dist[p + 1] + 1);
+      if (y + 1 < h) {
+        best = Math.min(best, dist[p + w] + 1);
+        if (x > 0) best = Math.min(best, dist[p + w - 1] + 1);
+        if (x + 1 < w) best = Math.min(best, dist[p + w + 1] + 1);
+      }
+      dist[p] = Math.min(limit, best);
+    }
+  }
+
+  // Suppress only likely curtain fringe in the narrow outer contour.
+  // Dark hair, skin and clothing are deliberately left untouched.
+  for (let p = 0, i = 0; p < total; p++, i += 4) {
+    const edgeDist = dist[p];
+    if (edgeDist === 0 || edgeDist > trimPx) continue;
+    const r = d[i], g = d[i + 1], b = d[i + 2];
+    const maxC = Math.max(r, g, b), minC = Math.min(r, g, b);
+    const brightness = (r + g + b) / 3;
+    const warmCurtain = r > g && g >= b && (r - b) >= 8 && (r - b) <= 78;
+    const greyCurtain = (maxC - minC) <= 24;
+    const midTone = brightness >= 92 && brightness <= 238;
+    if (!midTone || !(warmCurtain || greyCurtain)) continue;
+
+    const proximity = 1 - (edgeDist - 1) / Math.max(1, trimPx);
+    const blend = Math.max(0.18, Math.min(0.72, 0.22 + proximity * 0.5));
+    d[i] = Math.round(r * (1 - blend) + 255 * blend);
+    d[i + 1] = Math.round(g * (1 - blend) + 255 * blend);
+    d[i + 2] = Math.round(b * (1 - blend) + 255 * blend);
+    d[i + 3] = 255;
+  }
+
+  ctx.putImageData(image, 0, 0);
+  return work;
+}
+window.cleanSideAndCrownEdges = cleanSideAndCrownEdges;
