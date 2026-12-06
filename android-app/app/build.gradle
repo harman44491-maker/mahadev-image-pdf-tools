@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.mahadev.docxstudio'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.mahadev.docxstudio"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+
+    def kp = new Properties()
+    def kpFile = rootProject.file("keystore.properties")
+    if (kpFile.exists()) kp.load(new FileInputStream(kpFile))
+    def ksStoreFile = kp['storeFile'] ?: System.getenv('DOCX_KEYSTORE') ?: 'docx-studio.keystore'
+    def ksStorePassword = kp['storePassword'] ?: System.getenv('DOCX_KEYSTORE_PASSWORD') ?: ''
+    def ksKeyAlias = kp['keyAlias'] ?: 'docxstudio'
+    def ksKeyPassword = kp['keyPassword'] ?: System.getenv('DOCX_KEY_PASSWORD') ?: ksStorePassword
+
+    signingConfigs {
+        release {
+            storeFile rootProject.file(ksStoreFile)
+            storePassword ksStorePassword
+            keyAlias ksKeyAlias
+            keyPassword ksKeyPassword
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+        debug {
+            versionNameSuffix "-debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // WebView-only app; no AndroidX needed.
+}
