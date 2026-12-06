@@ -288,6 +288,7 @@ function transliterateIndicText(text, fontOrScript) {
     function padBlobToExactBytes(blob, exactBytes, mimeType) {
       if (!blob || blob.size >= exactBytes) return blob;
       const padding = new Uint8Array(exactBytes - blob.size);
+      padding.fill(32); // safe spaces, not NUL bytes (NUL can break strict PDF readers)
       return new Blob([blob, padding], { type: mimeType });
     }
     function addDownloadCard(container, blobOrUrl, filename, labelText) {
