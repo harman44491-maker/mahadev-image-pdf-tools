@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "image-resizer",
+    "name": "Image Resizer / Compress to 20KB",
+    "path": "index.html",
+    "h1": "Image ko 20KB tak Compress Karein Online",
+    "category": "image",
+    "desc": "JPG/PNG ko exact 20KB tak reduce karein. Exam form, job application, WhatsApp ke liye free.",
+    "keywords": ["image compress 20kb", "photo ko 20kb me kaise kare", "resize image to 20kb", "jpeg compress online"],
+    "live": true
+  },
+  {
+    "slug": "passport-photo-maker",
+    "name": "Passport Photo Maker",
+    "path": "passport.html",
+    "h1": "Passport Size Photo Online Banayein (35x45)",
+    "category": "photo",
+    "desc": "Passport, visa, pan card aur form ke liye 35x45 photo size online banayein.",
+    "keywords": ["passport size photo", "passport photo maker online", "photo resize passport jpg", "35x45 photo"],
+    "live": true
+  },
+  {
+    "slug": "auto-studio-photo",
+    "name": "Auto Studio Photo",
+    "path": "studio-photo.html",
+    "h1": "Auto Studio Photo Background Banayein",
+    "category": "photo",
+    "desc": "Normal photo ko studio jaisa professional background ke saath banayein.",
+    "keywords": ["studio photo online", "auto studio photo", "photo background change"],
+    "live": true
+  },
+  {
+    "slug": "ai-photo-studio",
+    "name": "AI Photo Studio",
+    "path": "ai-photo.html",
+    "h1": "AI Photo Editing Free Online (Hindi)",
+    "category": "ai",
+    "desc": "Old photo restore, AI prompt editing, professional portrait free mein banayein.",
+    "keywords": ["ai photo editing free", "ai photo studio", "old photo restore ai", "ai photo prompt"],
+    "live": true
+  },
+  {
+    "slug": "watermark-remover",
+    "name": "Watermark Remover",
+    "path": "watermark.html",
+    "h1": "Photo aur PDF se Watermark Kaise Hatayein",
+    "category": "image-remove",
+    "desc": "Images aur PDF files se watermark hatane ka free online tarika.",
+    "keywords": ["remove watermark from image", "photo se watermark hatane ka tarika", "watermark remove online"],
+    "live": true
+  },
+  {
+    "slug": "pdf-tools",
+    "name": "PDF Tools - Compress, Merge, Protect",
+    "path": "pdf-tools.html",
+    "h1": "PDF Compress, Merge aur Password Protect Online",
+    "category": "pdf",
+    "desc": "PDF compress karein, files merge karein, password lock lagayein — sab free online.",
+    "keywords": ["pdf compress online", "pdf merge online", "pdf password lock", "pdf split online", "pdf tools online"],
+    "live": true
+  },
+  {
+    "slug": "pdf-editor",
+    "name": "Visual PDF Editor",
+    "path": "pdf-editor.html",
+    "h1": "PDF Editor Online - Text, Image, Sign (Hindi)",
+    "category": "pdf",
+    "desc": "PDF me text add karein, images aur signature lagayein, area erase karke save karein.",
+    "keywords": ["pdf editor online", "pdf me text kaise likhe", "edit pdf online free", "pdf me signature kaise lagaye"],
+    "live": true
+  },
+  {
+    "slug": "pdf-form-filler",
+    "name": "PDF Form Filler",
+    "path": "pdf-form.html",
+    "h1": "PDF Form Online Kaise Bharein",
+    "category": "pdf",
+    "desc": "PDF forms aur applications online bharein aur save karein, bina software ke.",
+    "keywords": ["pdf form fill online", "pdf form kaise bhare", "fill pdf form online free"],
+    "live": true
+  },
+  {
+    "slug": "join-edit-create",
+    "name": "Join, Edit & Create PDF",
+    "path": "join-edit.html",
+    "h1": "PDF Join, Edit aur Create Karein Free",
+    "category": "pdf",
+    "desc": "PDF files ko join karein, pages edit karein, naye documents banayein — sab browser mein.",
+    "keywords": ["pdf join online", "pdf combine", "create pdf online", "pdf pages edit"],
+    "live": true
+  }
+]
