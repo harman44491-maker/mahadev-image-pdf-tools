@@ -8,7 +8,7 @@
   let outputUrl = null;
   const aiCreateBtn = document.getElementById('studioAiCreate');
   const aiAvailability = document.getElementById('studioAiAvailability');
-  const API_BASE = String(window.DOCX_API_URL || 'https://mahadev-studio-ai.onrender.com').replace(/\\/$/, '');
+  const API_BASE = String(window.DOCX_API_URL || 'https://mahadev-studio-ai.onrender.com').replace(/\/$/, '');
 
   function setStatus(message, isError = false) {
     status.textContent = message;
