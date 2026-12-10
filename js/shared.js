@@ -526,8 +526,8 @@ async function runSelfieSegmentation(img, mode = 'white_bg', blurPx = 12, custom
     cut.height = h;
     cut.getContext('2d').drawImage(bmp, 0, 0, w, h);
     try { bmp.close(); } catch (_) {}
-    removeWispySemiTransparent(cut); // faint wispy strands hatao — clean round edge
-    widenEarsAndHair(cut, img);       // ears + hair thoda bahar — kate hue na lagein
+    // Keep the segmentation alpha natural: aggressive hair trimming/stretching
+    // can remove strands and distort the subject silhouette.
     if (onProgress) onProgress('Background set ho raha hai...');
     return composeBgFromCutout(cut, w, h, mode, blurPx, customColor, img);
   } catch (err) {
@@ -541,7 +541,7 @@ async function runSelfieSegmentation(img, mode = 'white_bg', blurPx = 12, custom
       if (done) return;
       done = true;
 
-      const cleanedCutout = widenEarsAndHair(removeWispySemiTransparent(stripCurtainFringeFromCutout(cutoutCanvas)), img);
+      const cleanedCutout = cutoutCanvas;
 
       if (mode === 'transparent') {
         resolve(cleanedCutout);
@@ -714,28 +714,10 @@ window.shapeHairGolaiAndLowerStrands = function shapeHairGolaiAndLowerStrands(sr
 
 // ================= AUTO STUDIO PHOTO (HD LOOK + LIGHTING + HAIR GOLAI) =================
 (function initAutoStudioReferenceEngine() {
-  function applyHdStudioLightingAndGlow(ctx, w, h) {
-    const glowCanvas = document.createElement('canvas');
-    glowCanvas.width = w;
-    glowCanvas.height = h;
-    const gCtx = glowCanvas.getContext('2d');
-    gCtx.drawImage(ctx.canvas, 0, 0);
-    gCtx.filter = `blur(${Math.max(8, Math.round(Math.min(w, h) * 0.016))}px)`;
-    gCtx.drawImage(ctx.canvas, 0, 0);
-    gCtx.filter = 'none';
-
-    ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    ctx.globalAlpha = 0.18;
-    ctx.drawImage(glowCanvas, 0, 0);
-    ctx.restore();
-  }
-
-  function applyReferenceStudioGrade(srcCanvas, outW, outH, enhanceLightSharp = true, tidyHair = true) {
-    const shapedSubject = tidyHair && typeof window.shapeHairGolaiAndLowerStrands === 'function'
-      ? window.shapeHairGolaiAndLowerStrands(srcCanvas)
-      : srcCanvas;
-
+  // Natural studio rendering: preserve original pixels and proportions.
+  // Find the visible subject bounds so the portrait is framed consistently
+  // without stretching the face, hair or body.
+  function applyReferenceStudioGrade(srcCanvas, outW, outH, enhanceLightSharp = true, tidyHair = true, background = 'white') {
     const c = document.createElement('canvas');
     c.width = outW;
     c.height = outH;
@@ -743,68 +725,63 @@ window.shapeHairGolaiAndLowerStrands = function shapeHairGolaiAndLowerStrands(sr
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    ctx.fillStyle = '#ffffff';
+    if (background === 'light-grey') ctx.fillStyle = '#f1f3f5';
+    else if (background === 'soft-blue') ctx.fillStyle = '#eaf2fa';
+    else if (background === 'studio') {
+      const grad = ctx.createLinearGradient(0, 0, outW, outH);
+      grad.addColorStop(0, '#f8fafc');
+      grad.addColorStop(1, '#e7edf3');
+      ctx.fillStyle = grad;
+    } else ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, outW, outH);
 
-    const scale = Math.min(outW / shapedSubject.width, outH / shapedSubject.height);
-    const dw = Math.round(shapedSubject.width * scale);
-    const dh = Math.round(shapedSubject.height * scale);
-    const dx = Math.round((outW - dw) / 2);
-    const dy = Math.round((outH - dh) / 2);
-
-    if (enhanceLightSharp) {
-      ctx.filter = 'brightness(1.10) contrast(1.18) saturate(1.15)';
-    }
-    ctx.drawImage(shapedSubject, dx, dy, dw, dh);
-    ctx.filter = 'none';
-
-    const imgData = ctx.getImageData(0, 0, outW, outH);
-    const d = imgData.data;
-    const copy = new Uint8ClampedArray(d);
-    const sharpAmt = enhanceLightSharp ? 0.46 : 0.15;
-
-    for (let y = 1; y < outH - 1; y++) {
-      for (let x = 1; x < outW - 1; x++) {
-        const idx = (y * outW + x) * 4;
-        const r0 = copy[idx], g0 = copy[idx + 1], b0 = copy[idx + 2];
-
-        if (r0 > 240 && g0 > 240 && b0 > 240) {
-          d[idx] = 255;
-          d[idx + 1] = 255;
-          d[idx + 2] = 255;
-          continue;
-        }
-
-        const isSkin = r0 > 85 && g0 > 50 && b0 > 30 && r0 > g0 && g0 > b0;
-        const skinGlow = isSkin ? 8 : 0;
-
-        for (let ch = 0; ch < 3; ch++) {
-          const center = copy[idx + ch] * 5;
-          const neighbors =
-            copy[((y - 1) * outW + x) * 4 + ch] +
-            copy[((y + 1) * outW + x) * 4 + ch] +
-            copy[(y * outW + (x - 1)) * 4 + ch] +
-            copy[(y * outW + (x + 1)) * 4 + ch];
-          const sharpVal = copy[idx + ch] * (1 - sharpAmt) + (center - neighbors) * sharpAmt;
-          const chBoost = ch === 0 ? skinGlow : ch === 1 ? Math.round(skinGlow * 0.75) : Math.round(skinGlow * 0.25);
-          d[idx + ch] = Math.min(255, Math.max(0, Math.round(sharpVal + chBoost)));
+    // Alpha bounds (for transparent AI cutouts); opaque originals use full frame.
+    const scan = document.createElement('canvas');
+    scan.width = srcCanvas.width;
+    scan.height = srcCanvas.height;
+    const sctx = scan.getContext('2d', { willReadFrequently: true });
+    sctx.drawImage(srcCanvas, 0, 0);
+    const pixels = sctx.getImageData(0, 0, scan.width, scan.height).data;
+    let minX = scan.width, minY = scan.height, maxX = -1, maxY = -1;
+    const stride = Math.max(1, Math.floor(Math.min(scan.width, scan.height) / 900));
+    for (let y = 0; y < scan.height; y += stride) {
+      for (let x = 0; x < scan.width; x += stride) {
+        if (pixels[(y * scan.width + x) * 4 + 3] > 24) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
         }
       }
     }
-
-    ctx.putImageData(imgData, 0, 0);
-    if (enhanceLightSharp) {
-      applyHdStudioLightingAndGlow(ctx, outW, outH);
-      const finalData = ctx.getImageData(0, 0, outW, outH);
-      const fd = finalData.data;
-      for (let i = 0; i < fd.length; i += 4) {
-        if (fd[i] > 244 && fd[i + 1] > 244 && fd[i + 2] > 244) {
-          fd[i] = 255; fd[i + 1] = 255; fd[i + 2] = 255;
-        }
-      }
-      ctx.putImageData(finalData, 0, 0);
+    if (maxX < minX || maxY < minY) {
+      minX = 0; minY = 0; maxX = scan.width - 1; maxY = scan.height - 1;
     }
+    const subjectW = maxX - minX + 1;
+    const subjectH = maxY - minY + 1;
+    const padX = Math.round(subjectW * 0.055);
+    const padTop = Math.round(subjectH * 0.035);
+    const padBottom = Math.round(subjectH * 0.025);
+    const sx = Math.max(0, minX - padX);
+    const sy = Math.max(0, minY - padTop);
+    const sw = Math.min(scan.width - sx, subjectW + padX * 2);
+    const sh = Math.min(scan.height - sy, subjectH + padTop + padBottom);
 
+    // Keep head-and-shoulders comfortably inside the frame with clean margins.
+    const safeW = outW * 0.88;
+    const safeH = outH * 0.90;
+    const scale = Math.min(safeW / sw, safeH / sh);
+    const dw = sw * scale;
+    const dh = sh * scale;
+    const dx = (outW - dw) / 2;
+    const dy = (outH - dh) / 2 + outH * 0.012;
+
+    ctx.save();
+    if (enhanceLightSharp) ctx.filter = 'brightness(1.045) contrast(1.035) saturate(1.025)';
+    ctx.drawImage(srcCanvas, sx, sy, sw, sh, dx, dy, dw, dh);
+    ctx.restore();
+
+    // A subtle neutral studio fill under transparent edge pixels; no face reshaping.
     return c;
   }
 
@@ -831,7 +808,7 @@ window.shapeHairGolaiAndLowerStrands = function shapeHairGolaiAndLowerStrands(sr
     return { width: baseW * mult, height: baseH * mult };
   }
 
-  async function buildReferenceStudioOutput(file, frameText, qualityText, useWhiteBg, enhanceLightSharp, tidyHair = true) {
+  async function buildReferenceStudioOutput(file, frameText, qualityText, useWhiteBg, enhanceLightSharp, tidyHair = true, background = 'white') {
     const img = await loadImg(URL.createObjectURL(file));
     let subjectCanvas;
 
@@ -846,7 +823,7 @@ window.shapeHairGolaiAndLowerStrands = function shapeHairGolaiAndLowerStrands(sr
     }
 
     const dims = getStudioTargetDimensions(img, frameText, qualityText);
-    return applyReferenceStudioGrade(subjectCanvas, dims.width, dims.height, enhanceLightSharp, tidyHair);
+    return applyReferenceStudioGrade(subjectCanvas, dims.width, dims.height, enhanceLightSharp, false, background);
   }
 
 
