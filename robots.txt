@@ -15,4 +15,4 @@ Allow: /data/tools.json
 Disallow: /admin.html
 Disallow: /api/
 
-Sitemap: https://mahadev-image-pdf-tools.onrender.com/sitemap.xml
+Sitemap: https://harman44491-maker.github.io/mahadev-image-pdf-tools/sitemap.xml
