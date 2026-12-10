@@ -1,18 +1,4 @@
 User-agent: *
-Allow: /index.html
-Allow: /passport.html
-Allow: /studio-photo.html
-Allow: /ai-photo.html
-Allow: /watermark.html
-Allow: /pdf-tools.html
-Allow: /pdf-editor.html
-Allow: /pdf-form.html
-Allow: /join-edit.html
-Allow: /promo.html
-Allow: /tools/
-Allow: /blog/
-Allow: /data/tools.json
-Disallow: /admin.html
-Disallow: /api/
+Allow: /
 
 Sitemap: https://harman44491-maker.github.io/mahadev-image-pdf-tools/sitemap.xml
