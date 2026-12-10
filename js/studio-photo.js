@@ -6,12 +6,33 @@
   let sourceImage = null;
   let sourceUrl = null;
   let outputUrl = null;
+  const aiCreateBtn = document.getElementById('studioAiCreate');
+  const aiAvailability = document.getElementById('studioAiAvailability');
+  const API_BASE = String(window.DOCX_API_URL || 'https://mahadev-studio-ai.onrender.com').replace(/\\/$/, '');
 
   function setStatus(message, isError = false) {
     status.textContent = message;
     status.classList.remove('hidden');
     status.style.color = isError ? '#b91c1c' : '#0f766e';
   }
+  async function checkAiAvailability() {
+    try {
+      const response = await fetch(API_BASE + '/api/studio-photo/status', { cache: 'no-store' });
+      if (!response.ok) throw new Error('AI service status unavailable');
+      const data = await response.json();
+      aiCreateBtn.disabled = !data.available;
+      aiAvailability.textContent = data.available
+        ? 'OpenAI AI ready · ' + (data.model || 'Image editing')
+        : 'AI key not configured on backend';
+      aiAvailability.style.color = data.available ? '#0f766e' : '#b45309';
+    } catch (error) {
+      aiCreateBtn.disabled = true;
+      aiAvailability.textContent = 'AI server unavailable — Browser Fast still works';
+      aiAvailability.style.color = '#b45309';
+    }
+  }
+  checkAiAvailability();
+
   function loadImage(file) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file);
@@ -114,6 +135,64 @@
     if (!blob) throw new Error('Could not export the studio photo. Try HD – 1× quality.');
     return { blob, width: canvas.width, height: canvas.height, engine: 'Browser Local' };
   }
+
+  aiCreateBtn.addEventListener('click', async () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) { setStatus('Please upload a photo first.', true); return; }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      setStatus('Please choose a JPG, PNG or WEBP photo.', true); return;
+    }
+    aiCreateBtn.disabled = true;
+    createBtn.disabled = true;
+    setStatus('OpenAI is creating your studio / passport-style photo. This may take 30–120 seconds…');
+    try {
+      const form = new FormData();
+      form.append('image', file);
+      const frame = document.getElementById('studioFrame').value;
+      const frameLabel = frame === 'passport' ? 'Passport portrait, vertical 35 × 45 mm framing, head and shoulders centered with suitable headroom' :
+        document.getElementById('studioFrame').selectedOptions[0].text;
+      form.append('frame', frameLabel);
+      form.append('quality', document.getElementById('studioScale').selectedOptions[0].text);
+      form.append('background', 'white');
+      form.append('look', 'natural');
+      form.append('enhance', document.getElementById('studioEnhance').checked ? 'true' : 'false');
+      const response = await fetch(API_BASE + '/api/studio-photo', { method: 'POST', body: form });
+      const type = (response.headers.get('content-type') || '').toLowerCase();
+      if (!response.ok) {
+        let message = 'AI photo generation failed (HTTP ' + response.status + ').';
+        if (type.includes('application/json')) {
+          const error = await response.json().catch(() => ({}));
+          message = error.error || message;
+        } else {
+          const body = await response.text().catch(() => '');
+          if (body) message = body.slice(0, 220);
+        }
+        throw new Error(message);
+      }
+      if (!type.startsWith('image/')) throw new Error('AI server returned an unexpected response instead of an image.');
+      const blob = await response.blob();
+      if (!blob.size) throw new Error('AI returned an empty image.');
+      if (outputUrl) URL.revokeObjectURL(outputUrl);
+      outputUrl = URL.createObjectURL(blob);
+      preview.replaceChildren();
+      if (sourceUrl) addPreview('Original Photo', sourceUrl, sourceImage.width + ' × ' + sourceImage.height + ' px');
+      const figure = addPreview('OpenAI AI Result', outputUrl, 'Generative AI edit • Review facial details before official use');
+      const download = document.createElement('a');
+      download.className = 'dl-btn';
+      download.href = outputUrl;
+      download.download = 'ai_passport_studio_photo.png';
+      download.textContent = 'Download AI Photo (PNG)';
+      figure.appendChild(download);
+      setStatus('AI photo ready. Compare it with the original and verify identity details before using it for official documents.');
+    } catch (error) {
+      console.error(error);
+      setStatus(error.message || 'AI photo generation failed. Please try again.', true);
+    } finally {
+      aiCreateBtn.disabled = false;
+      createBtn.disabled = false;
+      checkAiAvailability();
+    }
+  });
 
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files && fileInput.files[0];
