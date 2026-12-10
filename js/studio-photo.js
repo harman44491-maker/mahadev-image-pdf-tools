@@ -104,7 +104,8 @@
       : 'Preparing studio photo locally...');
 
     let canvas = await window.buildReferenceStudioOutput(
-      file, frameText, qualityText, useWhiteBg, enhance, tidyHair
+      file, frameText, qualityText, useWhiteBg, enhance, false,
+      (document.getElementById('studioBackground') || {}).value || 'white'
     );
     const edgeCleaner = document.getElementById('edgeCleanerToggle');
     if ((!edgeCleaner || edgeCleaner.checked) && typeof window.cleanSideAndCrownEdges === 'function') {
