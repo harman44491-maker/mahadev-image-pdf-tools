@@ -9,7 +9,7 @@
   <meta property="og:url" content="https://mahadev-image-pdf-tools.onrender.com/studio-photo.html" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="canonical" href="https://mahadev-image-pdf-tools.onrender.com/studio-photo.html" />
-<!-- Local-only studio photo build: AI Studio Pro engine removed. -->
+<!-- Free local studio photo processing; no paid API required. -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans+Gurmukhi:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -33,7 +33,7 @@
 </nav></div></header>
 <main class="container"><section class="panel active">
 <h1>Auto Studio Photo &amp; AI Passport Photo</h1>
-<p class="studio-note">Choose Browser Fast for private local processing, or OpenAI AI Edit to create a new realistic studio / passport-style photo from your uploaded reference. AI mode sends the photo securely to your configured studio backend. Review the result carefully; generative edits can change small facial details.</p>
+<p class="studio-note">Create a clean studio / passport-style layout using free browser-based processing. Your photo stays on your device; no OpenAI API key, credits or paid service is required. This is background/crop/light enhancement, not generative AI face reconstruction.</p>
 <div class="studio-upload"><strong>Select or drop your original photo</strong><p style="margin:8px 0;color:#64748b">JPG, PNG or WEBP</p><input type="file" id="studioFile" accept="image/jpeg,image/png,image/webp"></div>
 <div class="studio-controls">
 <label>Photo Frame: <select id="studioFrame"><option value="reference" selected>Reference Style (1232 × 1277)</option><option value="passport">Passport Portrait (35 × 45 mm)</option><option value="square">Square (1200 × 1200)</option><option value="portrait">Portrait (1050 × 1350)</option><option value="original">Keep Original Ratio</option></select></label>
@@ -41,7 +41,7 @@
 
 <label><input type="checkbox" id="studioWhiteBg" checked> White Background (Local)</label><label><input type="checkbox" id="studioHairTidy" checked> Hair Edge Tidy (Local)</label><label style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;"><input type="checkbox" id="edgeCleanerToggle" checked> Clean Side &amp; Crown Edges</label><label><input type="checkbox" id="studioEnhance" checked> Light &amp; Sharpness Enhancement</label>
 </div>
-<div class="controls-row"><button type="button" class="btn-green" id="studioCreate">Create HD Studio Photo (Browser Fast)</button><button type="button" class="btn-blue" id="studioAiCreate" disabled>✨ Create with OpenAI AI</button><span id="studioAiAvailability" style="font-size:.82rem;color:#64748b">Checking AI availability…</span></div>
+<div class="controls-row"><button type="button" class="btn-green" id="studioCreate">Create Free HD Studio / Passport Photo</button><span style="font-size:.82rem;color:#0f766e">Free · Runs in your browser · No API credits</span></div>
 <div id="studioStatus" class="status-note hidden" role="status"></div><div class="studio-preview" id="studioPreview"></div>
 </section><section class="docx-related" style="max-width:1080px;margin:28px auto;padding:18px;background:rgba(15,118,110,.07);border:1px solid rgba(15,118,110,.25);border-radius:14px">
   <h2 style="font-size:1.05rem;margin:0 0 12px;color:#0f766e">More free tools</h2>
@@ -68,7 +68,7 @@
     </script>
   </div>
 
-<script src="js/shared.js?v=18"></script><script src="js/studio-photo.js?v=2"></script>
+<script src="js/shared.js?v=18"></script><script src="js/studio-photo.js?v=3"></script>
 <script src="js/auth-config.js?v=1"></script>
 <script type="module" src="js/auth.js?v=1"></script>
 
