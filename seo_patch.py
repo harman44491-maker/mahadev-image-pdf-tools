@@ -18,16 +18,16 @@ def page_url(page):
 def patch(path):
     html = path.read_text(encoding="utf-8")
     url = page_url(path.name)
-    html = re.sub(r'<link\\s+rel=["\\']canonical["\\'][^>]*>',
+    html = re.sub(r"<link\s+rel=['\"]canonical['\"][^>]*>",
                   f'<link rel="canonical" href="{url}" />', html, flags=re.I)
-    html = re.sub(r'<meta\\s+property=["\\']og:url["\\'][^>]*>',
+    html = re.sub(r"<meta\s+property=['\"]og:url['\"][^>]*>",
                   f'<meta property="og:url" content="{url}" />', html, flags=re.I)
-    if not re.search(r'<meta\\s+name=["\\']robots["\\']', html, re.I):
+    if not re.search(r"<meta\s+name=['\"]robots['\"]", html, re.I):
         policy = "noindex,nofollow" if path.name == "promo.html" else "index,follow,max-image-preview:large"
-        html = re.sub(r'</head>', f'<meta name="robots" content="{policy}" />\\n</head>',
+        html = re.sub(r"</head>", f'<meta name="robots" content="{policy}" />\n</head>',
                       html, count=1, flags=re.I)
     if MARKER not in html:
-        html = re.sub(r'</head>', f'{MARKER}\\n</head>', html, count=1, flags=re.I)
+        html = re.sub(r"</head>", f"{MARKER}\n</head>", html, count=1, flags=re.I)
     return html
 
 def main():
