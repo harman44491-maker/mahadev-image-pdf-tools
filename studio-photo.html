@@ -39,7 +39,7 @@
 <label>Photo Frame: <select id="studioFrame"><option value="reference" selected>Reference Style (1232 × 1277)</option><option value="passport">Passport Portrait (35 × 45 mm)</option><option value="square">Square (1200 × 1200)</option><option value="portrait">Portrait (1050 × 1350)</option><option value="original">Keep Original Ratio</option></select></label>
 <label>Output Quality: <select id="studioScale"><option value="1">HD – 1×</option><option value="2" selected>High Resolution – 2×</option><option value="3">Extra Large – 3×</option></select></label>
 
-<label><input type="checkbox" id="studioWhiteBg" checked> White Background (Local)</label><label><input type="checkbox" id="studioHairTidy" checked> Hair Edge Tidy (Local)</label><label style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;"><input type="checkbox" id="edgeCleanerToggle" checked> Clean Side &amp; Crown Edges</label><label><input type="checkbox" id="studioEnhance" checked> Light &amp; Sharpness Enhancement</label>
+<label><input type="checkbox" id="studioWhiteBg" checked> AI Background Removal</label><label>Studio Background: <select id="studioBackground"><option value="white">Pure White</option><option value="light-grey">Light Grey</option><option value="soft-blue">Soft Blue</option><option value="studio">Soft Studio Grey</option></select></label><label><input type="checkbox" id="studioHairTidy" checked> Hair Edge Tidy (Local)</label><label style="display:inline-flex;align-items:center;gap:6px;margin-left:8px;"><input type="checkbox" id="edgeCleanerToggle" checked> Clean Side &amp; Crown Edges</label><label><input type="checkbox" id="studioEnhance" checked> Light &amp; Sharpness Enhancement</label>
 </div>
 <div class="controls-row"><button type="button" class="btn-green" id="studioCreate">Create Free HD Studio / Passport Photo</button><span style="font-size:.82rem;color:#0f766e">Free · Runs in your browser · No API credits</span></div>
 <div id="studioStatus" class="status-note hidden" role="status"></div><div class="studio-preview" id="studioPreview"></div>
@@ -68,7 +68,7 @@
     </script>
   </div>
 
-<script src="js/shared.js?v=18"></script><script src="js/studio-photo.js?v=3"></script>
+<script src="js/shared.js?v=19"></script><script src="js/studio-photo.js?v=4"></script>
 <script src="js/auth-config.js?v=1"></script>
 <script type="module" src="js/auth.js?v=1"></script>
 
